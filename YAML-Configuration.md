@@ -444,7 +444,7 @@ groupclass:
 
 ## Template Description Styles
 
-dot2net supports two template description styles:
+dot2net supports two template description styles for assembling configuration templates. For conceptual understanding of when to use each approach, see [Template System - Template Assembly Approaches](Template-System#template-assembly-approaches).
 
 ### **Hierarchical Style (Standard)**
 

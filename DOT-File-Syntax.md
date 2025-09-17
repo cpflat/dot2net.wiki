@@ -726,3 +726,175 @@ Start with the basic NodeClass + InterfaceClass approach. Add advanced features 
 - **Complex scenarios**: Large networks with sophisticated requirements
 
 The basic approach handles most network scenarios effectively.
+
+## Multiple DOT File Input
+
+dot2net supports specifying **multiple DOT files** in a single command, enabling modular topology management and easier organization of complex networks.
+
+### Basic Usage
+
+```bash
+# Multiple DOT files
+dot2net build -c config.yaml topology1.dot topology2.dot topology3.dot
+
+# Mixed with other arguments
+dot2net build -c config.yaml core_network.dot access_layer.dot wan_links.dot
+```
+
+### Merge Behavior
+
+When multiple DOT files are provided, dot2net **merges all nodes and connections** from all files using the following rules:
+
+#### 1. **Node Merging**
+Nodes with **identical names** across files are treated as the **same node**:
+
+**File 1 (core.dot):**
+```dot
+digraph {
+    r1 [xlabel="router"];
+    r2 [xlabel="router"];
+    r1 -> r2;
+}
+```
+
+**File 2 (access.dot):**
+```dot
+digraph {
+    r1 [class="bgp_router"];  # Same node as in core.dot
+    r3 [xlabel="router"];
+    r1 -> r3;
+}
+```
+
+**Merged Result:**
+- Node `r1` combines labels: `xlabel="router"` + `class="bgp_router"`
+- Node `r2` from core.dot
+- Node `r3` from access.dot
+- Connections: `r1->r2` and `r1->r3`
+
+#### 2. **Connection Merging**
+Connections between **identical interface endpoints** are treated as the **same connection**:
+
+**File 1:**
+```dot
+digraph {
+    r1:eth0 -> r2:eth0 [label="trunk"];
+}
+```
+
+**File 2:**
+```dot
+digraph {
+    r1:eth0 -> r2:eth0 [class="vlan_100"];  # Same connection
+}
+```
+
+**Merged Result:**
+- Single connection `r1:eth0 -> r2:eth0`
+- Combined labels: `label="trunk"` + `class="vlan_100"`
+
+#### 3. **Label Merging Rules**
+- **Multiple class labels**: Separated by semicolons (`router; bgp_router`)
+- **Value labels**: Later files override earlier files for same variable names
+- **Place labels**: Must be unique across all files (conflict causes error)
+
+### Practical Use Cases
+
+#### 1. **Modular Network Design**
+```bash
+# Separate logical components
+dot2net build -c config.yaml \
+    physical_topology.dot \
+    bgp_overlays.dot \
+    management_network.dot
+```
+
+#### 2. **Layer Separation**
+```bash
+# Physical and logical layers
+dot2net build -c config.yaml \
+    layer1_physical.dot \
+    layer2_switching.dot \
+    layer3_routing.dot
+```
+
+#### 3. **Incremental Development**
+```bash
+# Base + additions
+dot2net build -c config.yaml \
+    base_network.dot \
+    new_features.dot \
+    testing_additions.dot
+```
+
+### Important Considerations
+
+#### **Manual Interface Naming Required**
+For connection merging to work, **interface names must be explicitly specified** in DOT files:
+
+```dot
+# ✅ Correct - explicit interface names
+r1:eth0 -> r2:eth1 [label="trunk"];
+
+# ❌ Incorrect - auto-generated names won't merge properly
+r1 -> r2 [label="trunk"];
+```
+
+#### **Node Identity**
+Node identity is determined **solely by name**. Nodes with different names are always separate, even if they represent the same physical device.
+
+#### **Processing Order**
+Files are processed in **command-line order**. Later files can override Value Labels from earlier files.
+
+#### **Conflict Resolution**
+- **Duplicate Place Labels**: Error - must be unique across all files
+- **Duplicate Value Labels**: Later files override earlier files
+- **Duplicate Class Labels**: Merged (no conflict)
+
+### Example: Multi-File Network
+
+**core.dot:**
+```dot
+digraph core {
+    subgraph cluster_dc1 {
+        label = "datacenter";
+        r1 [xlabel="router"];
+        r2 [xlabel="router"];
+    }
+    r1:eth0 -> r2:eth0 [dir="none"];
+}
+```
+
+**access.dot:**
+```dot
+digraph access {
+    r1 [class="bgp_router"];  # Extends core r1
+    s1 [xlabel="switch"];
+    s2 [xlabel="switch"];
+    r1:eth1 -> s1:eth0 [dir="none"];
+    r1:eth2 -> s2:eth0 [dir="none"];
+}
+```
+
+**wan.dot:**
+```dot
+digraph wan {
+    r1 [hostname="core-router-1"];  # Value label for core r1
+    r3 [xlabel="router", region="remote"];
+    r1:wan0 -> r3:wan0 [label="wan_link", dir="none"];
+}
+```
+
+**Command:**
+```bash
+dot2net build -c config.yaml core.dot access.dot wan.dot
+```
+
+**Result:**
+- `r1`: Combined router with classes `router + bgp_router`, hostname `core-router-1`
+- `r2`: Core router only
+- `s1, s2`: Access switches
+- `r3`: Remote router with region parameter
+- All connections merged appropriately
+
+This approach enables **modular network design** while maintaining the simplicity of single-file topology when that's sufficient.

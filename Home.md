@@ -2,6 +2,19 @@
 
 **dot2net** implements **Topology-driven Configuration**, a revolutionary approach that separates network topology from generalized configuration settings. Instead of manually editing multiple device configurations when adding a single router, dot2net generates all required configuration files from a simple topology graph (DOT) and reusable configuration templates (YAML).
 
+## How dot2net Works
+
+![dot2net workflow](https://raw.githubusercontent.com/cpflat/dot2net/master/image/flow.png)
+
+dot2net transforms network topology into emulation-ready configurations through a 4-step process:
+
+1. **Convert**: Parse DOT topology into network model with object instances
+2. **Assign parameters**: Automatically calculate IP addresses, interface names, and other parameters
+3. **Embed variables**: Process templates with assigned parameters to generate config blocks
+4. **Merge and format**: Combine config blocks into final configuration files and deployment specifications
+
+This separation enables **topology-driven configuration** where changing the network layout only requires modifying the DOT file, while all device configurations are automatically regenerated.
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -71,7 +84,7 @@ digraph {
 
 ### **Best Practices & Advanced Usage**
 - [Best Practices](Best-Practices) - Design principles, scalability, and maintainability
-<!-- - [Template System](Template-System) - Template syntax, variables, and conditionals -->
+- [Template System](Template-System) - Template syntax, variables, and conditionals
 <!-- - [Module System](Module-System) - TiNET, Containerlab, and custom modules -->
 <!-- - [Example Scenarios](Example-Scenarios) - Real-world scenarios (OSPF, BGP, VXLAN, etc.) -->
 <!-- - [Advanced Features](Advanced-Features) - Cross-object references, custom modules, etc. -->
@@ -126,6 +139,46 @@ digraph {
 - **GitHub**: [https://github.com/cpflat/dot2net](https://github.com/cpflat/dot2net)
 - **Issues**: Report bugs and request features
 - **Discussions**: Ask questions and share experiences
+
+## 📚 Academic Publications
+
+dot2net has been published and demonstrated in peer-reviewed academic venues:
+
+### IEEE Transactions on Network and Service Management (2025)
+**"Topology-Driven Configuration of Emulation Networks With Deterministic Templating"**
+*Satoru Kobayashi, Ryusei Shiiba, Shinsuke Miwa, Toshiyuki Miyachi, Kensuke Fukuda*
+[DOI: 10.1109/TNSM.2025.3582212](https://doi.org/10.1109/TNSM.2025.3582212) (Early Access)
+
+### CNSM 2023
+**"dot2net: A Labeled Graph Approach for Template-Based Configuration of Emulation Networks"**
+*Satoru Kobayashi, Ryusei Shiiba, Ryosuke Miura, Shinsuke Miwa, Toshiyuki Miyachi, Kensuke Fukuda*
+[DOI: 10.23919/CNSM59352.2023.10327865](https://doi.org/10.23919/CNSM59352.2023.10327865)
+
+### Citation Information
+
+If you use dot2net in your research, please consider citing our work:
+
+```bibtex
+@article{Kobayashi_dot2net2025,
+    author={Kobayashi, Satoru and Shiiba, Ryusei and Miwa, Shinsuke and Miyachi, Toshiyuki and Fukuda, Kensuke},
+    journal={IEEE Transactions on Network and Service Management},
+    title={Topology-Driven Configuration of Emulation Networks With Deterministic Templating},
+    volume={},
+    number={},
+    pages={1-14},
+    year={2025},
+    doi={10.1109/TNSM.2025.3582212}
+}
+
+@inproceedings{Kobayashi_dot2net2023,
+    author={Kobayashi, Satoru and Shiiba, Ryusei and Miura, Ryosuke and Miwa, Shinsuke and Miyachi, Toshiyuki and Fukuda, Kensuke},
+    booktitle={19th International Conference on Network and Service Management (CNSM)},
+    title={dot2net: A Labeled Graph Approach for Template-Based Configuration of Emulation Networks},
+    pages={1-9},
+    year={2023},
+    doi={10.23919/CNSM59352.2023.10327865}
+}
+```
 
 ---
 
