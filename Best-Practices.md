@@ -157,4 +157,78 @@ dot2net clab -c input.yaml input.dot     # Containerlab output
 - Group related configurations for batch processing
 - Use named templates for reusable configuration blocks
 
+## Template Development Workflow
+
+### Incremental Development Process
+
+**Recommended development sequence for complex template configurations:**
+
+1. **Start Minimal**: Create the simplest possible template configuration first
+   - Define basic NodeClass with minimal template
+   - Test single-node scenarios before adding complexity
+   - Verify core functionality before expanding
+
+2. **Verify Parameters**: Use `dot2net params` to understand available variables
+   - Check parameter availability for each object type
+   - Verify cross-object references work as expected
+   - Identify missing parameters before template development
+
+3. **Add Incrementally**: Introduce one class or feature at a time
+   - Add one InterfaceClass, test, then proceed
+   - Introduce ConnectionClass after interface templates work
+   - Add SegmentClass only after connection handling is verified
+
+4. **Debug Systematically**: Resolve all errors before adding complexity
+   - Fix template reference errors immediately
+   - Resolve parameter assignment issues before proceeding
+   - Verify each level works before adding the next
+
+5. **Integrate Gradually**: Combine classes only after individual validation
+   - Test individual class templates independently
+   - Verify cross-object references work correctly
+   - Integrate Hierarchical assembly as final step
+
+### Template Debugging Strategy
+
+**Systematic approach to resolving template issues:**
+
+#### Error Message Analysis
+
+**Read error messages carefully to identify context:**
+- Look for object identification (e.g., "for node:r1", "for interface:net0")
+- Note the specific template name causing the error
+- Identify whether the issue is parameter-related or template reference-related
+
+#### Parameter Issues
+
+**Missing parameters:**
+```
+Error: map has no entry for key "segment_id"
+Solution: Add parameter to class definition: params: [segment_id]
+```
+
+**Wrong parameter names:**
+- Check spelling of parameter names in templates
+- Verify cross-object prefixes are correct (`node_`, `conn_`, `opp_`)
+- Confirm parameter rules are defined for custom parameters
+
+#### Template Reference Issues
+
+**Template not found:**
+- Verify template is defined with `name:` attribute (not `group:` for Hierarchical)
+- Check template name consistency across references
+- Ensure `{{ .self_template_name }}` matches actual template name
+
+**Cross-object references failing:**
+- Verify objects are properly connected in DOT file
+- Check that referenced object types actually exist
+- Confirm layer specifications match network topology
+
+#### Development Tools
+
+**Use debugging commands:**
+- `dot2net params` - Verify available parameters for each object
+- `dot2net build -v` - Enable verbose output for detailed processing information
+- Test with minimal DOT files before expanding topology
+
 Following these best practices ensures that your dot2net configurations are maintainable, scalable, and leverage the full power of the topology-driven configuration approach.

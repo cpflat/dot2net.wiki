@@ -45,6 +45,16 @@ With this separation, you can:
 - **Scale effortlessly** as complexity is managed through reusable patterns
 - **Eliminate errors** through automatic parameter calculation and consistency
 
+## Automatic Parameter Management
+
+dot2net automates critical network parameters to eliminate manual errors and ensure consistency across configurations:
+
+- **Automatic naming**: Consistent object naming using configurable prefix schemes
+- **Automatic IP assignment**: Network-wide IP address calculation and subnet management
+- **Parameter inheritance**: Automatic parameter flow through network hierarchy
+
+These automated features ensure that network configurations remain consistent and error-free as topologies scale and evolve.
+
 ## Core Architecture
 
 ### Two-Level Object Model

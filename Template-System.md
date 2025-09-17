@@ -713,7 +713,50 @@ dot2net provides two fundamental approaches for assembling configuration templat
 - For structured, hierarchical configuration formats
 - When template relationships need to be clearly visible
 
-**Example pattern:**
+#### Structured File Generation Pattern
+
+Hierarchical assembly is particularly effective for generating structured configuration files that require multiple coordinated sections:
+
+```yaml
+# NetworkClass orchestrates the entire file structure
+networkclass:
+  - name: infrastructure_config
+    config:
+      # Individual section templates
+      - name: file_header
+        template:
+          - "# Configuration Header"
+          - "version: {{ .version }}"
+
+      # Organize network-level sections
+      - name: networks_section
+        template:
+          - "networks:"
+          - "{{ .segments_network_config }}"
+
+      # Organize device-level sections
+      - name: devices_section
+        template:
+          - "devices:"
+          - "{{ .nodes_device_config }}"
+
+      # Final file assembly with precise ordering
+      - file: config.yaml
+        template:
+          - "{{ .self_file_header }}"
+          - "{{ .self_networks_section }}"
+          - "{{ .self_devices_section }}"
+```
+
+**Key concepts of this pattern:**
+- **NetworkClass orchestration**: Single control point for file structure
+- **Section-based organization**: Each major section has dedicated templates
+- **Cross-object integration**: Different object types contribute to different sections
+- **Template embedding**: `{{ .self_section_name }}` provides precise positioning
+- **Child object collection**: `{{ .segments_template_name }}`, `{{ .nodes_template_name }}` gather contributions
+
+#### Basic Example Pattern
+
 ```yaml
 nodeclass:
   - name: router
@@ -730,6 +773,70 @@ nodeclass:
           - "{{ .self_frr_cmds }}"        # Same object template embedding
           - "{{ .interfaces_frr_cmds }}"  # Child object template merging
 ```
+
+#### Template Embedding Syntax
+
+Hierarchical templates use specific syntax patterns for embedding other templates:
+
+**Self-Reference Embedding:**
+```yaml
+- "{{ .self_template_name }}"    # Embed another template from same object
+```
+- Embeds templates defined in the same class using `name:` attribute
+- Maintains exact positioning control
+- Enables modular template composition
+- **Important**: Template must be defined with `name:` (not `group:`) to be referenceable
+
+**Child Object Embedding:**
+```yaml
+- "{{ .interfaces_template_name }}"  # Embed template from all interfaces
+- "{{ .segments_network_entry }}"    # Embed template from all segments
+- "{{ .nodes_node_entry }}"          # Embed template from all nodes
+```
+- Collects templates from child objects
+- Automatically merges all matching templates
+- Uses object-specific FileFormat for merging
+
+**Object Type Prefixes:**
+- `interfaces_` - Collects from all interfaces of parent object
+- `segments_` - Collects from all network segments
+- `nodes_` - Collects from all nodes
+- `connections_` - Collects from all connections
+- `groups_` - Collects from all groups
+
+**Template Resolution Process:**
+1. **Self-templates**: Resolved first within same object
+2. **Child templates**: Collected from related objects
+3. **Format application**: FileFormat applied during merge
+4. **Final embedding**: Result embedded at specified position
+
+#### Template Definition Requirements
+
+For Hierarchical assembly, templates must be defined with appropriate attributes:
+
+**Named Templates (Hierarchical):**
+```yaml
+config:
+  - name: "template_name"    # Required for template embedding
+    template:
+      - "configuration content"
+
+  - name: "main_config"
+    template:
+      - "{{ .self_template_name }}"  # Can reference above template
+```
+
+**Group Templates (Sort):**
+```yaml
+config:
+  - group: "group_name"      # Used for sort-based collection
+    template:
+      - "configuration content"
+```
+
+**Key distinction:**
+- Use `name:` when templates need to be referenced in Hierarchical assembly
+- Use `group:` only for Sort assembly where templates are collected and merged
 
 ### Sort Assembly
 

@@ -34,6 +34,86 @@ global:
   - `false`: Use DOT file node names as-is
   - Uses same mechanism as automatic interface naming
 
+### Automatic Object Naming
+
+dot2net supports automatic naming for multiple object types using prefix-based naming schemes. This ensures consistent, predictable object names across your network configuration.
+
+#### Supported Object Types
+
+**Always Enabled:**
+- **Interfaces**: All interfaces are automatically named using InterfaceClass prefix
+- **Connections**: All connections are automatically named using ConnectionClass prefix
+- **Network Segments**: All detected network segments are automatically named using SegmentClass prefix
+
+**Configurable:**
+- **Nodes**: When `nodeautoname: true` in global settings, uses NodeClass prefix
+
+#### Default Prefixes
+
+| Object Type | Default Prefix | Example Names |
+|-------------|----------------|---------------|
+| Interface | `"net"` | `net0`, `net1`, `net2` |
+| Connection | `"conn"` | `conn0`, `conn1`, `conn2` |
+| Segment | `"seg"` | `seg0`, `seg1`, `seg2` |
+| Node | `"node"` | `node0`, `node1`, `node2` |
+
+#### Custom Prefix Configuration
+
+You can customize naming prefixes in class definitions using the `prefix` attribute:
+
+```yaml
+# Custom interface naming
+interfaceclass:
+  - name: mgmt_interface
+    prefix: "mgmt"  # Generates: mgmt0, mgmt1, mgmt2...
+
+# Custom connection naming
+connectionclass:
+  - name: vlan_trunk
+    prefix: "trunk"  # Generates: trunk0, trunk1, trunk2...
+
+# Custom segment naming
+segmentclass:
+  - name: network_segment
+    prefix: "net"  # Generates: net0, net1, net2...
+
+# Custom node naming (when nodeautoname: true)
+nodeclass:
+  - name: router
+    prefix: "rtr"  # Generates: rtr0, rtr1, rtr2...
+```
+
+#### Template Name References
+
+All automatically named objects can reference their assigned names in templates using `{{ .name }}`:
+
+```yaml
+# Connection template using auto-assigned name
+connectionclass:
+  - name: vlan_connection
+    prefix: "vlan"
+    config:
+      - name: connection_setup
+        template:
+          - "# Connection: {{ .name }}"  # Outputs: vlan0, vlan1, etc.
+
+# Segment template using auto-assigned name
+segmentclass:
+  - name: network_segment
+    prefix: "net"
+    config:
+      - name: network_entry
+        template:
+          - "- name: {{ .name }}"  # Outputs: net0, net1, etc.
+```
+
+#### Benefits
+
+- **Consistency**: Sequential numbering ensures predictable naming patterns
+- **Template compatibility**: All objects support `{{ .name }}` template references
+- **Cross-object references**: Reliable names enable stable inter-object relationships
+- **Configuration portability**: Generated names work consistently across environments
+
 ### Files Configuration
 
 Define output files and their properties:
@@ -402,19 +482,25 @@ SegmentClass defines network segment configurations (new specification):
 
 ```yaml
 segmentclass:
-  - name: vlan_seg_A
+  - name: network_segment
     layer: ip
+    prefix: "net"  # Auto-naming prefix for segments
+    params: [segment_id]  # Auto-assigned by parameter rules
     config:
-      - group: network_config.txt
-        priority: -3
+      - name: network_entry
         template:
-          - "# VLAN Segment A: VLAN {{ .vlan_id }} spanning {{ .segment_interface_count }} interfaces"
-          - "vlan segment {{ .segment_name }} id {{ .vlan_id }} interfaces {{ .segment_interface_count }}"
+          - "- name: {{ .name }}"  # Auto-assigned segment name
+          - "  vlan: auto"
+          - "  nodes:"
+          - "{{ .interfaces_segment_nodes }}"
 ```
 
 **Key attributes:**
 - `layer` - Protocol layer for this segment type
+- `prefix` - Automatic naming prefix (generates names like `net0`, `net1`)
+- `params` - Parameter rules for automatic value assignment
 - Segments are automatically detected from network topology
+- Segment templates use `{{ .name }}` for self-reference
 - Used with relational class labels (`segment#class_name`)
 
 ### GroupClass Definition
