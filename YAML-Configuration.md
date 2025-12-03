@@ -126,34 +126,48 @@ file:
     format: frr_format  # Reference to format definition
 ```
 
-### File Formats
+### File Formats (FormatStyle)
 
-Define text formatting for generated files:
+Define text formatting for generated files. dot2net uses a two-phase formatting approach:
 
 ```yaml
 format:
   - name: frr_format
-    lineprefix: " "
-    linesuffix: ""
-    lineseparator: "\n"
-    blockprefix: ""
-    blocksuffix: "!"
-    blockseparator: "\n"
+    # Format Phase (applied during config block generation)
+    format_lineprefix: " "
+    format_linesuffix: ""
+    format_lineseparator: "\n"
+    format_blockprefix: ""
+    format_blocksuffix: "!"
+    # Merge Phase (applied when combining multiple blocks)
+    merge_blockseparator: "\n"
+    merge_resultprefix: ""     # Optional: wrap entire merged result
+    merge_resultsuffix: ""     # Optional: wrap entire merged result
 ```
 
-**Processing stages and attribute application:**
+**Two-Phase Processing:**
 
-1. **Line-level formatting** (`formatConfigLines`):
-   - **`lineprefix`**: Added before each line
-   - **`linesuffix`**: Added after each line
-   - **`lineseparator`**: Used to join lines (default: `"\n"`)
+1. **Format Phase** - Individual config block formatting:
+   - **`format_lineprefix`**: Added before each line
+   - **`format_linesuffix`**: Added after each line
+   - **`format_lineseparator`**: Used to join lines (default: `"\n"`)
+   - **`format_blockprefix`**: Added before entire config block
+   - **`format_blocksuffix`**: Added after entire config block
 
-2. **Block-level formatting** (`formatSingleConfigBlock`):
-   - **`blockprefix`**: Added before entire config block
-   - **`blocksuffix`**: Added after entire config block
+2. **Merge Phase** - Combining multiple formatted blocks:
+   - **`merge_blockseparator`**: Used to join multiple config blocks (default: `"\n"`)
+   - **`merge_resultprefix`**: Added before the entire merged result (optional)
+   - **`merge_resultsuffix`**: Added after the entire merged result (optional)
 
-3. **Block merging** (`mergeConfigBlocks`):
-   - **`blockseparator`**: Used to join multiple config blocks (default: `"\n"`)
+**Backward Compatibility (v0.6.x):**
+
+Legacy field names are still supported for compatibility but will be removed in v0.7.0:
+- `lineprefix` → `format_lineprefix`
+- `linesuffix` → `format_linesuffix`
+- `lineseparator` → `format_lineseparator`
+- `blockprefix` → `format_blockprefix`
+- `blocksuffix` → `format_blocksuffix`
+- `blockseparator` → `merge_blockseparator`
 
 **Real-world examples:**
 
@@ -161,20 +175,20 @@ format:
 # FRR vtysh command format
 format:
   - name: frr_vtysh
-    lineseparator: "\" -c \""
-    blockprefix: "vtysh -c \"conf t\" -c \""
-    blocksuffix: "\""
+    format_lineseparator: "\" -c \""
+    format_blockprefix: "vtysh -c \"conf t\" -c \""
+    format_blocksuffix: "\""
 
 # Containerlab YAML array format
 format:
   - name: clab_yaml
-    blockseparator: ", "
+    merge_blockseparator: ", "
 
 # Containerlab command list format
 format:
   - name: clab_cmd
-    lineprefix: "      - "
-    blockseparator: "\n"
+    format_lineprefix: "      - "
+    merge_blockseparator: "\n"
 ```
 
 **Complete example demonstrating all attributes:**
@@ -182,30 +196,42 @@ format:
 ```yaml
 format:
   - name: comprehensive_format
-    lineprefix: "  "           # Indent each line
-    linesuffix: ";"            # Add semicolon to each line
-    lineseparator: " \\\n"     # Line continuation with backslash
-    blockprefix: "START {\n"   # Block opening
-    blocksuffix: "\n} END"     # Block closing
-    blockseparator: "\n---\n"  # Separator between blocks
+    # Format Phase
+    format_lineprefix: "  "           # Indent each line
+    format_linesuffix: ";"            # Add semicolon to each line
+    format_lineseparator: " \\\n"     # Line continuation with backslash
+    format_blockprefix: "START {\n"   # Block opening
+    format_blocksuffix: "\n} END"     # Block closing
+    # Merge Phase
+    merge_blockseparator: "\n---\n"   # Separator between blocks
+    merge_resultprefix: "# BEGIN\n"   # Wrap entire result
+    merge_resultsuffix: "\n# END"     # Wrap entire result
 ```
 
 **Processing flow example:**
 ```
 Input template: ["router ospf", "network 10.0.1.0/24 area 0"]
 
-↓ formatConfigLines (comprehensive_format)
-Step 1 - Apply line formatting:
+↓ Format Phase - formatConfigLines (comprehensive_format)
+Step 1 - Apply line formatting (format_lineprefix/suffix/separator):
   "  router ospf; \\\n  network 10.0.1.0/24 area 0;"
 
-↓ formatSingleConfigBlock
-Step 2 - Apply block formatting:
+↓ Format Phase - formatSingleConfigBlock
+Step 2 - Apply block formatting (format_blockprefix/suffix):
   "START {\n  router ospf; \\\n  network 10.0.1.0/24 area 0;\n} END"
 
-↓ mergeConfigBlocks (multiple blocks)
-Step 3 - Merge with block separator:
+↓ Merge Phase - mergeConfigBlocks (multiple blocks)
+Step 3 - Join blocks with merge_blockseparator:
   "Block1\n---\nBlock2\n---\nBlock3"
+
+↓ Merge Phase - wrap result (merge_resultprefix/suffix)
+Step 4 - Wrap entire result:
+  "# BEGIN\nBlock1\n---\nBlock2\n---\nBlock3\n# END"
 ```
+
+**When Merge Phase is used:**
+- Sorter templates (`style: sort`) that combine multiple config blocks
+- `blocks.before` / `blocks.after` features that merge child configs
 
 ### Layers Configuration
 

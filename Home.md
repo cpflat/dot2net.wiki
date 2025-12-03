@@ -104,6 +104,7 @@ digraph {
 <!-- - [Module Architecture](Module-Architecture) - Module system design -->
 
 ### **Internal Implementation**
+- [FormatStyle Design](FormatStyle-Design) - Two-phase formatting system (Format/Merge)
 <!-- - [Config Generation](Config-Generation) - Configuration generation engine details -->
 <!-- - [Dependency Processing](Dependency-Processing) - Dependency resolution algorithm -->
 <!-- - [Template Engine](Template-Engine) - Template processing implementation -->
