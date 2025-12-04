@@ -1,80 +1,11 @@
 # dot2net Wiki
 
-**dot2net** implements **Topology-driven Configuration**, a revolutionary approach that separates network topology from generalized configuration settings. Instead of manually editing multiple device configurations when adding a single router, dot2net generates all required configuration files from a simple topology graph (DOT) and reusable configuration templates (YAML).
-
-## How dot2net Works
-
-![dot2net workflow](https://raw.githubusercontent.com/cpflat/dot2net/master/image/flow.png)
-
-dot2net transforms network topology into emulation-ready configurations through a 4-step process:
-
-1. **Convert**: Parse DOT topology into network model with object instances
-2. **Assign parameters**: Automatically calculate IP addresses, interface names, and other parameters
-3. **Embed variables**: Process templates with assigned parameters to generate config blocks
-4. **Merge and format**: Combine config blocks into final configuration files and deployment specifications
-
-This separation enables **topology-driven configuration** where changing the network layout only requires modifying the DOT file, while all device configurations are automatically regenerated.
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-**For building dot2net:**
-- Go 1.23+ OR Docker
-
-**For deploying generated networks:**
-- **Using Containerlab/TiNET**: Linux environment with Docker and sudo privilege
-- **Manual deployment**: Any environment (dot2net generates config files only)
-
-**Deployment platforms (choose one):**
-- [Containerlab](https://containerlab.dev/) - container-based network labs
-- [TiNET](https://github.com/tinynetwork/tinet) - Linux namespace-based emulation
-- Manual deployment to physical/virtual equipment
-
-### Installation & Basic Usage
-
-```bash
-# 1. Build dot2net
-go build .
-# or with Docker: docker run --rm -i -v $PWD:/v -w /v golang:1.23.4 go build -buildvcs=false
-
-# 2. Navigate to a tutorial scenario
-cd tutorial/
-
-# 3. Generate configuration files
-dot2net build -c ./input.yaml ./input.dot
-# This creates: r1/, r2/, r3/ directories + topo.yaml + spec.yaml
-
-# 4a. Deploy with Containerlab
-sudo containerlab deploy --topo topo.yaml
-# Test connectivity: docker exec -it clab-tutorial-r1 ping <r3_ip>
-# Cleanup: sudo containerlab destroy --topo topo.yaml
-
-# 4b. Or deploy with TiNET
-tinet up -c spec.yaml | sudo sh -x
-tinet conf -c spec.yaml | sudo sh -x
-# Cleanup: tinet down -c spec.yaml | sudo sh -x
-```
-
-### Understanding dot2net Files
-
-- **`input.dot`**: Network topology in DOT language (Graphviz format)
-- **`input.yaml`**: Configuration templates, IP policies, and class definitions
-- **Generated files**: Node-specific config directories + platform deployment files
-
-**Example topology (`input.dot`):**
-```dot
-digraph {
-    r1 [xlabel="router"];
-    r2 [xlabel="router"];
-    r3 [xlabel="router"];
-
-    r1 -> r2 [dir="none"];
-    r2 -> r3 [dir="none"];
-}
-```
+Welcome to the **dot2net** documentation. dot2net implements **Topology-driven Configuration** that separates network topology from configuration settings, automatically generating all device configurations from a simple topology graph (DOT) and reusable templates (YAML).
 
 ## 📖 Documentation
+
+### **Getting Started**
+- [Tutorial](Tutorial) - Installation, basic usage, and first steps with dot2net
 
 ### **Core Documentation**
 - [Basic Concepts](Basic-Concepts) - Topology-driven configuration principles and architecture
@@ -120,20 +51,6 @@ digraph {
 <!-- - [API Reference](API-Reference) - Key functions and structures reference -->
 <!-- - [Large Scale Networks](Large-Scale-Networks) - Performance considerations -->
 <!-- - [Roadmap](Roadmap) - Future plans and TODO items -->
-
-## 🌟 Key Features
-
-- **Automatic Parameter Assignment**: IP addresses, interface names, and other parameters
-- **Flexible Class System**: Reusable node, interface, connection, and group configurations
-- **Template-Based Configuration**: Generate any configuration format using Go templates
-- **Multi-Platform Support**: TiNET and Containerlab emulation platforms
-- **Conflict Detection**: Intelligent detection and reporting of configuration conflicts
-- **Scalable Design**: Handle large networks with hundreds of nodes and connections
-
-## 📋 Supported Platforms
-
-- **[TiNET](https://github.com/tinynetwork/tinet)**: Linux namespace-based network emulation
-- **[Containerlab](https://containerlab.dev/)**: Container-based network labs
 
 ## 🤝 Community
 
