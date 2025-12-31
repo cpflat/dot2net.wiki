@@ -29,12 +29,13 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 ## 🔧 Developer Documentation
 
 ### **Architecture**
-<!-- - [Architecture Overview](Architecture-Overview) - System design overview -->
+- [Architecture Overview](Architecture-Overview) - System design, interfaces, and data structures
 <!-- - [Code Structure](Code-Structure) - Directory structure and main packages -->
 <!-- - [Data Flow](Data-Flow) - DOT parsing → Model building → Config generation -->
 <!-- - [Module Architecture](Module-Architecture) - Module system design -->
 
 ### **Internal Implementation**
+- [NetworkModel Design](NetworkModel-Design) - Network model objects and interfaces
 - [FormatStyle Design](FormatStyle-Design) - Two-phase formatting system (Format/Merge)
 <!-- - [Config Generation](Config-Generation) - Configuration generation engine details -->
 <!-- - [Dependency Processing](Dependency-Processing) - Dependency resolution algorithm -->
