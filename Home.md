@@ -42,10 +42,8 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 <!-- - [Conflict Detection](Conflict-Detection) - Class conflict detection system -->
 
 ### **Development & Testing**
-<!-- - [Development Setup](Development-Setup) - Setting up development environment -->
-<!-- - [Testing Guide](Testing-Guide) - Running tests and creating new tests -->
+- [Development Guide](Development-Guide) - Building, testing, and releasing dot2net
 <!-- - [Contributing](Contributing) - How to contribute to the project -->
-<!-- - [Release Process](Release-Process) - Release procedures -->
 
 ### **Reference**
 <!-- - [API Reference](API-Reference) - Key functions and structures reference -->
