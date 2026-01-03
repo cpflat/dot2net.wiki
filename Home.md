@@ -16,6 +16,7 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 ### **Best Practices & Advanced Usage**
 - [Best Practices](Best-Practices) - Design principles, scalability, and maintainability
 - [Template System](Template-System) - Template syntax, variables, and conditionals
+- [Parameter Generation](Parameter-Generation) - IP assignment, param_rule, and Value class
 - [File Output and Modules](File-Output-and-Modules) - File generation control and module integration
   - [Module: Containerlab](Module-Containerlab) - Containerlab topo.yaml generation
   - [Module: TiNet](Module-TiNet) - TiNet spec.yaml generation
