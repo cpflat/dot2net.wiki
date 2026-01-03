@@ -116,7 +116,7 @@ segmentclass:
 
 ### Files Configuration
 
-Define output files and their properties. For detailed explanation of file output control and module integration, see [File Output and Modules](File-Output-and-Modules).
+Define output files and their properties. For detailed explanation, see [File Output](File-Output).
 
 ```yaml
 file:
@@ -489,17 +489,17 @@ Modules can provide generators for dynamic Value creation:
 
 ```yaml
 # Containerlab module provides clab.filemounts generator
-# TiNet module provides tinet.filemounts generator
+# TiNET module provides tinet.filemounts generator
 # These are used internally for bind mount generation
 ```
 
 ### Module Configuration
 
-Load external modules. For details on how modules integrate with user configurations, see [File Output and Modules](File-Output-and-Modules).
+Load external modules. For details on how modules work, see [Module System](Module-System).
 
 ```yaml
 module:
-  - tinet        # TiNet spec.yaml generation
+  - tinet        # TiNET spec.yaml generation
   - containerlab # Containerlab topo.yaml generation
   - frr          # FRR configuration helpers
 ```

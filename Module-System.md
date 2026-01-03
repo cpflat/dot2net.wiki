@@ -30,7 +30,7 @@ Each module defines its output files. For example:
 | Module | File | Description |
 |--------|------|-------------|
 | containerlab | topo.yaml | Containerlab topology file |
-| tinet | spec.yaml | TiNet specification file |
+| tinet | spec.yaml | TiNET specification file |
 
 These files are generated automatically based on the network model.
 
@@ -125,7 +125,7 @@ output/
 | Module | Purpose | Documentation |
 |--------|---------|---------------|
 | containerlab | Containerlab topology generation | [Module: Containerlab](Module-Containerlab) |
-| tinet | TiNet specification generation | [Module: TiNet](Module-TiNet) |
+| tinet | TiNET specification generation | [Module: TiNET](Module-TiNet) |
 | frr | FRR configuration FormatStyles | [Module: FRR](Module-FRR) |
 
 ## See Also

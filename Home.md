@@ -19,7 +19,7 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 ### **Modules**
 - [Module System](Module-System) - How modules integrate with user configurations
 - [Module: Containerlab](Module-Containerlab) - Containerlab topo.yaml generation
-- [Module: TiNet](Module-TiNet) - TiNet spec.yaml generation
+- [Module: TiNET](Module-TiNet) - TiNET spec.yaml generation
 - [Module: FRR](Module-FRR) - FRR FormatStyle helpers
 
 ### **Best Practices**

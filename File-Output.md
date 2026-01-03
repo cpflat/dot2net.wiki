@@ -113,7 +113,7 @@ This means different nodes can generate different sets of files based on their c
 
 ## Bind Mounts (path field)
 
-The `path` field specifies the target path inside containers. When using modules like [Containerlab](Module-Containerlab) or [TiNet](Module-TiNet), files with `path` defined are automatically added to bind mount configurations.
+The `path` field specifies the target path inside containers. When using modules like [Containerlab](Module-Containerlab) or [TiNET](Module-TiNet), files with `path` defined are automatically added to bind mount configurations.
 
 ```yaml
 file:

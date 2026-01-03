@@ -38,7 +38,7 @@ topology:
 
 ### Automatic Features
 
-- **binds**: Automatically generated from [FileDefinitions](File-Output-and-Modules#file-definition) that have `path` set
+- **binds**: Automatically generated from [FileDefinitions](File-Output#file-definition) that have `path` set
 - **exec**: Generated from user-defined `startup` config block
 - **links**: Generated from DOT edge definitions
 
@@ -194,7 +194,7 @@ sudo containerlab destroy -t topo.yaml
 
 ## See Also
 
-- [File Output and Modules](File-Output-and-Modules) - General module concepts
-- [Module: TiNet](Module-TiNet) - Alternative container-based platform
+- [Module System](Module-System) - How modules work
+- [File Output](File-Output) - File generation and bind mounts
+- [Module: TiNET](Module-TiNet) - Alternative container-based platform
 - [Module: FRR](Module-FRR) - FRR configuration helpers
-- [YAML Configuration](YAML-Configuration) - Configuration reference

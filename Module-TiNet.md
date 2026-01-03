@@ -1,16 +1,16 @@
-# Module: TiNet
+# Module: TiNET
 
-This page describes the TiNet module for dot2net.
+This page describes the TiNET module for dot2net.
 
-## What is TiNet?
+## What is TiNET?
 
-[TiNet](https://github.com/tinynetwork/tinet) (Tiny Network) is a lightweight container-based network emulation tool. It uses Docker containers connected via Linux network namespaces and veth pairs to create virtual network topologies.
+[TiNET](https://github.com/tinynetwork/tinet) (Tiny Network) is a lightweight container-based network emulation tool. It uses Docker containers connected via Linux network namespaces and veth pairs to create virtual network topologies.
 
 - **GitHub**: [https://github.com/tinynetwork/tinet](https://github.com/tinynetwork/tinet)
 
 ## What dot2net Generates
 
-The TiNet module generates `spec.yaml`, the specification file for TiNet:
+The TiNET module generates `spec.yaml`, the specification file for TiNET:
 
 ```yaml
 nodes:
@@ -42,7 +42,7 @@ node_configs:
 ### Automatic Features
 
 - **interfaces**: Automatically generated from DOT edge definitions
-- **mounts**: Generated from [FileDefinitions](File-Output-and-Modules#file-definition) that have `path` set
+- **mounts**: Generated from [FileDefinitions](File-Output#file-definition) that have `path` set
 - **cmds**: Generated from user-defined `startup` config block
 
 ## Required Parameters
@@ -205,7 +205,7 @@ sudo tinet down -c spec.yaml | sudo sh -x
 
 ## Comparison with Containerlab
 
-| Feature | TiNet | Containerlab |
+| Feature | TiNET | Containerlab |
 |---------|-------|--------------|
 | Complexity | Simpler, lightweight | More features |
 | Node types | Docker containers | Multiple kinds (SR Linux, cEOS, etc.) |
@@ -214,7 +214,7 @@ sudo tinet down -c spec.yaml | sudo sh -x
 
 ## See Also
 
-- [File Output and Modules](File-Output-and-Modules) - General module concepts
+- [Module System](Module-System) - How modules work
+- [File Output](File-Output) - File generation and bind mounts
 - [Module: Containerlab](Module-Containerlab) - Alternative container-based platform
 - [Module: FRR](Module-FRR) - FRR configuration helpers
-- [YAML Configuration](YAML-Configuration) - Configuration reference

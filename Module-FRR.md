@@ -12,7 +12,7 @@ This page describes the FRR module for dot2net.
 
 ## What the FRR Module Provides
 
-Unlike Containerlab and TiNet modules, the FRR module **does not generate output files**. Instead, it provides **FormatStyles** for generating FRR-compatible configuration commands.
+Unlike Containerlab and TiNET modules, the FRR module **does not generate output files**. Instead, it provides **FormatStyles** for generating FRR-compatible configuration commands.
 
 ### Provided FormatStyles
 
@@ -222,7 +222,7 @@ topology:
 
 ## See Also
 
-- [File Output and Modules](File-Output-and-Modules) - General module concepts
+- [Module System](Module-System) - How modules work
 - [Module: Containerlab](Module-Containerlab) - Containerlab integration
-- [Module: TiNet](Module-TiNet) - TiNet integration
+- [Module: TiNET](Module-TiNet) - TiNET integration
 - [FormatStyle Design](FormatStyle-Design) - How FormatStyles work
