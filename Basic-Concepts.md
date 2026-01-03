@@ -103,6 +103,28 @@ interface {{ .name }}
  ip address {{ .ip_addr }}/{{ .ip_plen }}
 ```
 
+The key insight: **loops are replaced by config block merging**. Each Interface object generates its own config block using the same template, and these blocks are automatically merged into the final configuration. No explicit iteration is needed.
+
+#### Value Class: Extending Loop Elimination
+
+The same principle applies when a **single object** needs to produce **multiple similar outputs** (e.g., multiple VLANs per switch, multiple static routes per router):
+
+```yaml
+# Traditional approach (nested loops)
+{% for vlan in switch.vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+{% endfor %}
+
+# dot2net approach (Value class)
+vlan {{ .vlan_id }}
+ name {{ .vlan_name }}
+```
+
+With Value class, each VLAN becomes a **virtual object (Value)** attached to the switch. Each Value generates its own config block, which are then merged - exactly the same pattern as Interface objects, but for dynamically generated parameter sets.
+
+This maintains dot2net's core principle: **no control flow syntax in templates**, while supporting scenarios that traditionally required loops.
+
 #### Parameter Namespace Design
 Each object has a **symmetric parameter namespace** containing:
 - **Self parameters**: Object's own properties
@@ -162,10 +184,13 @@ Objects that correspond directly to topology graph elements:
 - **Group**: Logical groupings (subnets, ASes, clusters)
 
 ### Referential Objects
-Objects generated automatically to avoid control syntax:
-- **Neighbor**: For iterating over adjacent interfaces
-- **Member**: For iterating over objects in the same class
-- **Segment**: For managing network segments and subnets
+Objects generated automatically to eliminate control syntax (loops/conditionals):
+- **Neighbor**: Replaces `for neighbor in interface.neighbors` loops
+- **Member**: Replaces `for member in class.members` loops
+- **Segment**: Replaces subnet iteration and management
+- **Value**: Replaces `for item in object.items` loops - virtual objects that attach multiple parameter sets to a single parent object (e.g., multiple VLANs per switch, multiple static routes per router)
+
+Each referential object generates its own config block using a template, and these blocks are merged automatically - the same pattern that eliminates loops throughout dot2net.
 
 ## Practical Examples
 

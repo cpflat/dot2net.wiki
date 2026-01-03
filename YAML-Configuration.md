@@ -116,7 +116,7 @@ segmentclass:
 
 ### Files Configuration
 
-Define output files and their properties:
+Define output files and their properties. For detailed explanation of file output control and module integration, see [File Output and Modules](File-Output-and-Modules).
 
 ```yaml
 file:
@@ -124,6 +124,9 @@ file:
     path: /etc/frr/frr.conf  # Target path on nodes
     scope: node  # "node" (per-node, default) or "network" (single file)
     format: frr_format  # Reference to format definition
+    output: node  # "node" (subdirectory) or "root" (lab root)
+    name_prefix: ""  # Prefix for output filename
+    name_suffix: ""  # Suffix for output filename
 ```
 
 ### File Formats (FormatStyle)
@@ -399,15 +402,106 @@ param_rule:
 # Result: 1, 2, 3... (unique value per interface)
 ```
 
+### Value Class (Attach Mode)
+
+The Value class allows attaching multiple parameter sets to a single object. This is useful for scenarios like:
+- Multiple VLAN configurations per switch
+- Multiple static routes per router
+- Dynamic file mount configurations
+
+**Basic Structure:**
+
+```yaml
+param_rule:
+  - name: vlan_ids
+    mode: attach           # Required for Value class
+    source:
+      type: range          # "range", "sequence", "list", or "file"
+      start: 100
+      end: 103
+    param_format:
+      vlan_id: "{{ .value }}"
+    config:
+      - name: vlan_entry
+        template:
+          - "vlan {{ .vlan_id }}"
+```
+
+**Mode:**
+- `distribute` (default): One value per object (legacy behavior)
+- `attach`: Multiple Values attached to one object
+
+**Source Types:**
+
+| Type | Description | Fields |
+|------|-------------|--------|
+| `range` | Numeric range | `start`, `end` |
+| `sequence` | Formatted sequence | `start`, `end`, `format` |
+| `list` | Explicit value list | `values` (array) |
+| `file` | Values from file | `path` |
+
+**Template Reference:**
+
+In class config templates, reference Values using `values_` prefix:
+
+```yaml
+node_class:
+  - name: switch
+    params: [vlan_ids]    # Reference the param_rule
+    config:
+      - name: startup
+        template:
+          - "! VLAN Configuration"
+          - "{{ .values_vlan_entry }}"  # Reference formatted Value output
+```
+
+**Complete Example:**
+
+```yaml
+# Define param_rule with attach mode
+param_rule:
+  - name: static_routes
+    mode: attach
+    source:
+      type: list
+      values:
+        - { network: "10.0.0.0/8", gateway: "192.168.1.1" }
+        - { network: "172.16.0.0/12", gateway: "192.168.1.2" }
+    config:
+      - name: route_entry
+        template:
+          - "ip route {{ .network }} {{ .gateway }}"
+
+# Reference in node class
+node_class:
+  - name: router
+    params: [static_routes]
+    config:
+      - file: router.conf
+        template:
+          - "! Static Routes"
+          - "{{ .values_route_entry }}"
+```
+
+**Module Generators:**
+
+Modules can provide generators for dynamic Value creation:
+
+```yaml
+# Containerlab module provides clab.filemounts generator
+# TiNet module provides tinet.filemounts generator
+# These are used internally for bind mount generation
+```
+
 ### Module Configuration
 
-Load external modules:
+Load external modules. For details on how modules integrate with user configurations, see [File Output and Modules](File-Output-and-Modules).
 
 ```yaml
 module:
-  - tinet
-  - containerlab
-  - frr
+  - tinet        # TiNet spec.yaml generation
+  - containerlab # Containerlab topo.yaml generation
+  - frr          # FRR configuration helpers
 ```
 
 ## Class System
@@ -558,6 +652,23 @@ groupclass:
 
 dot2net supports two template description styles for assembling configuration templates. For conceptual understanding of when to use each approach, see [Template System - Template Assembly Approaches](Template-System#template-assembly-approaches).
 
+### Overview: ConfigTemplate Coordination
+
+ConfigTemplates can be coordinated in several ways:
+
+| Mechanism | Purpose | Description |
+|-----------|---------|-------------|
+| **[Hierarchical](#hierarchical-style-standard)** | Template embedding | Embed child templates via `{{ .self_xxx }}` or `{{ .interfaces_xxx }}` |
+| **[Sort](#sort-style)** | Group aggregation | Collect templates into groups, then merge with sorting |
+| **[blocks.before/after](#config-block-ordering-blocksbefore-after)** | Output ordering | Control position of blocks relative to other templates |
+| **[required_params](#conditional-template-output-required_params)** | Conditional output | Skip entire block if parameters are missing |
+| **[depends](#named-templates-hierarchical-mechanism)** | Processing order | Required for same-object template embedding (e.g., `{{ .self_xxx }}`) |
+
+**Typical combinations:**
+- **Hierarchical + blocks**: Use Hierarchical for embedding, blocks for cross-class ordering (e.g., interface configs before router section)
+- **Sort + blocks**: Aggregate by priority, with additional ordering constraints
+- **Any style + required_params**: Add conditional output to optional configuration sections
+
 ### **Hierarchical Style (Standard)**
 
 **Default approach** with strict template relationship management:
@@ -668,6 +779,114 @@ config:
 - **Essential for Hierarchical style**: All template relationships require named templates
 - **depends** required only for same-object template dependencies (reorderConfigTemplates processing)
 - Parent-child class relationships have implicit dependencies through object hierarchy
+
+### Conditional Template Output (required_params)
+
+The `required_params` field allows templates to be conditionally skipped when specified parameters are missing or empty:
+
+```yaml
+nodeclass:
+  - name: router
+    config:
+      # Always output
+      - name: base_config
+        template: ["hostname {{ .name }}"]
+
+      # Only output if 'mem' parameter exists and is non-empty
+      - name: memory_config
+        required_params: [mem]
+        template: ["memory {{ .mem }}"]
+
+      # Only output if both 'cpus' AND 'sysctl' exist
+      - name: resource_config
+        required_params: [cpus, sysctl]
+        template:
+          - "cpus {{ .cpus }}"
+          - "sysctl {{ .sysctl }}"
+```
+
+**Behavior:**
+- If **all** parameters in `required_params` exist and are non-empty → template is processed
+- If **any** parameter is missing or empty → entire template block is skipped
+- Empty string values are treated as "not exists"
+
+**Use cases:**
+- Optional parameters (mem, cpus, sysctl) in container configs
+- Module-provided templates that depend on user-defined parameters
+- Avoiding if-statements in templates for cleaner, declarative configuration
+
+**Comparison with template if-statements:**
+
+| Approach | Pros | Cons |
+|----------|------|------|
+| `required_params` | Declarative, no template logic | Block-level only |
+| `{{ if .param }}` | Fine-grained control | Template becomes complex |
+
+**Note:** `required_params` checks both regular parameters and relative parameters (e.g., `self_startup`, `values_*`).
+
+### Config Block Ordering (blocks.before/after)
+
+The `blocks` field controls where a template's output is positioned relative to other templates:
+
+```yaml
+nodeclass:
+  - name: router
+    config:
+      # Main router config - other blocks position relative to this
+      - name: router_base
+        file: frr.conf
+        template:
+          - "router ospf"
+          - " router-id {{ .ip_loopback }}"
+
+interfaceclass:
+  - name: default
+    config:
+      # Interface config should appear BEFORE router_base in frr.conf
+      - name: interface_config
+        file: frr.conf
+        blocks:
+          before: [router_base]
+        template:
+          - "interface {{ .name }}"
+          - " ip address {{ .ip_addr }}/{{ .ip_plen }}"
+
+      # Network statements should appear AFTER router_base
+      - name: ospf_network
+        file: frr.conf
+        blocks:
+          after: [router_base]
+        template:
+          - " network {{ .ip_net }} area 0"
+```
+
+**Result in frr.conf:**
+```
+interface net0
+ ip address 10.0.0.1/24
+interface net1
+ ip address 10.0.0.5/24
+router ospf
+ router-id 10.255.0.1
+ network 10.0.0.0/24 area 0
+ network 10.0.0.4/24 area 0
+```
+
+**Behavior:**
+- `blocks.before: [name1, name2]` - This template's output appears before the listed templates
+- `blocks.after: [name1, name2]` - This template's output appears after the listed templates
+- Multiple templates can be listed; ordering is determined by dependency resolution
+- Works across different object classes (e.g., InterfaceClass referencing NodeClass templates)
+
+**Use cases:**
+- FRR/Quagga configs where interface definitions must precede router sections
+- Any config format requiring specific section ordering
+- Separating logical config sections while maintaining correct output order
+
+**Relationship with `depends`:**
+- `depends` controls **processing order** (template A must be evaluated before template B)
+- `blocks.before/after` controls **output order** (template A's output appears before/after template B's output)
+- Both can be used together when needed
 
 ## Template Variables and Cross-Object References
 
