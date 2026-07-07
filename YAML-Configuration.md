@@ -17,6 +17,7 @@ global:
   path: local  # "local" = files in config dir, "default" = working dir
   mountsourcepath: local  # "local" or "abs" for mount paths
   nodeautoname: true  # Enable automatic node renaming
+  max_address_count: 65536  # Cap on addresses/prefixes enumerated per pool
 ```
 
 **Key attributes:**
@@ -33,6 +34,13 @@ global:
   - `true`: Ignore DOT file node names, generate names using NodeClass prefix settings
   - `false`: Use DOT file node names as-is
   - Uses same mechanism as automatic interface naming
+
+- **`max_address_count`**: Upper bound on how many addresses/prefixes are
+  enumerated when an address pool is expanded fully (loopback / segment /
+  reservation handling). Bounds internal work so an oversized (e.g. IPv6) pool
+  cannot blow up memory.
+  - Default (`0`, negative, or unset): `65536` (comfortably fits a `/16`)
+  - Increase it if a single pool legitimately needs more than 65536 entries
 
 ### Automatic Object Naming
 
