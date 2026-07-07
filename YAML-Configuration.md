@@ -18,6 +18,7 @@ global:
   mountsourcepath: local  # "local" or "abs" for mount paths
   nodeautoname: true  # Enable automatic node renaming
   max_address_count: 65536  # Cap on addresses/prefixes enumerated per pool
+  ignore_undefined_class: false  # Skip (true) or error (false) on undefined class labels
 ```
 
 **Key attributes:**
@@ -41,6 +42,11 @@ global:
   cannot blow up memory.
   - Default (`0`, negative, or unset): `65536` (comfortably fits a `/16`)
   - Increase it if a single pool legitimately needs more than 65536 entries
+
+- **`ignore_undefined_class`**: How a class label that matches no defined class is handled
+  - `false` (default): it is an error (catches typos in class names)
+  - `true`: it is silently skipped — useful when a label is meant for display
+    rather than as a class (e.g. a subgraph `label` used only as a caption)
 
 ### Automatic Object Naming
 
