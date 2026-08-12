@@ -97,9 +97,9 @@ resolves a relative bind against the directory holding the topology file.
 
 ## Required Parameters
 
-Each node deployed as a container must have these parameters. A node with
-`deploy: platform` — a bridge, a shared medium the platform provides rather than
-runs — carries neither: nothing is deployed for it.
+Each node deployed as a container must have both. A node with `deploy: platform`
+— a bridge, a shared medium the platform provides rather than runs — needs only
+`kind`: nothing is deployed for it, so there is no image to name.
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
@@ -111,8 +111,10 @@ Define these in your NodeClass:
 ```yaml
 nodeclass:
   - name: router
+    interface_policy: [p2p]   # addresses for this node's interfaces
+    params: [lo]              # and ip_loopback for the node itself
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       kind: linux
 ```
 
@@ -176,11 +178,16 @@ layer:
       - name: p2p
         range: 10.0.0.0/16
         prefix: 30
+      - name: lo
+        type: loopback
+        range: 10.255.0.0/24
 
 nodeclass:
   - name: router
+    interface_policy: [p2p]   # addresses for this node's interfaces
+    params: [lo]              # and ip_loopback for the node itself
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
       - file: frr.conf
@@ -214,24 +221,25 @@ topology:
   nodes:
     r1:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       network-mode: none
       binds:
-        - r1/etc/frr/frr.conf:/etc/frr/frr.conf
-        - r1/etc/frr/daemons:/etc/frr/daemons
+      - r1/etc/frr/frr.conf:/etc/frr/frr.conf
+      - r1/etc/frr/daemons:/etc/frr/daemons
       exec:
-        - vtysh -b
+      - vtysh -b
     r2:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       network-mode: none
       binds:
-        - r2/etc/frr/frr.conf:/etc/frr/frr.conf
-        - r2/etc/frr/daemons:/etc/frr/daemons
+      - r2/etc/frr/frr.conf:/etc/frr/frr.conf
+      - r2/etc/frr/daemons:/etc/frr/daemons
       exec:
-        - vtysh -b
+      - vtysh -b
+
   links:
-    - endpoints: [r1:eth0, r2:eth0]
+  - endpoints: [r1:eth0, r2:eth0]
 ```
 
 ## Running the Lab

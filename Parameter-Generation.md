@@ -82,7 +82,7 @@ See [Template System - Namespace](Template-System#what-is-a-namespace) for detai
 
 ## User-defined Parameters (param_rule)
 
-The [`param_rule` section](YAML-Configuration#param_rule) allows defining custom parameter generation rules.
+The [`param_rule` section](YAML-Configuration#parameter-rules) allows defining custom parameter generation rules.
 
 ### Two Modes
 
@@ -161,7 +161,7 @@ Result: First object gets `router-tokyo`, second gets `router-osaka`, etc.
 Reference in class definition via `params`:
 
 ```yaml
-interface_class:
+interfaceclass:
   - name: trunk
     params: [vlan_id]
     config:
@@ -446,7 +446,7 @@ param_rule:
     min: 100
     header: ""
 
-interface_class:
+interfaceclass:
   - name: access_port
     params: [vlan_id]
     config:
@@ -500,7 +500,7 @@ param_rule:
         template:
           - "{{ .vlan_id }}"
 
-interface_class:
+interfaceclass:
   - name: trunk_port
     params: [allowed_vlans]
     config:

@@ -549,6 +549,30 @@ module_config:
 | `<module>.generate_scripts` | Write an entry point script (`containerlab.sh`, `tinet.sh`, `kathara.sh`) that deploys, destroys, collects and execs. See [Command Reference](Command-Reference#entry-point-scripts). |
 | `kathara.mount_dirs` | Directories inside a device that dot2net supplies entirely. See [Module: Kathara](Module-Kathara). |
 
+### `virtual`: what is not deployed
+
+`virtual: true` says the object shapes the topology without being deployed. What
+that means depends on what carries it, and each is decided on its own:
+
+| On a | What it means |
+|---|---|
+| **node class** | Nothing is deployed for the node. It still holds parameters and still connects things, which is what makes it useful for shaping addresses. `deploy: none` is the fuller spelling |
+| **interface class** | The interface is not written into the platform's file. **It does not remove the link it sits on** — whether a link is emitted follows from the connection, not from this |
+| **connection class** | The connection is not written as a link. This is what a shared medium modelled without a real link uses |
+
+> **Changed in 0.8.0.** A virtual interface used to take its connection with it,
+> so marking an interface virtual silently removed the link. It no longer does.
+> A scenario that relied on that gets the link — say it on the connection
+> instead.
+
+Whether a platform is told to make a link is a property of the template that
+writes it (`required_link`), not of `virtual`. See
+[ConfigTemplate Field Reference](Template-System#configtemplate-field-reference).
+
+`virtual: false` claims nothing at all, which is how the boolean has always
+behaved: it does not override a class that says `deploy: none`. Writing both
+`virtual: true` and a `deploy` that contradicts it is an error.
+
 ### When several classes apply to one object
 
 An object usually carries more than one class: what the DOT file names, what

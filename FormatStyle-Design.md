@@ -134,7 +134,10 @@ Every template output goes through Format Phase formatting before being stored o
 
 ### FRR vtysh Command Format
 
-Used to generate vtysh command-line invocations:
+Used to generate vtysh command-line invocations. **The frr module already
+provides this one as `FRRVtyshCLI`** — a scenario that loads the module writes
+`format: FRRVtyshCLI` rather than defining its own. It is shown here because it
+is the clearest example of what a FormatStyle does:
 
 ```yaml
 format:
@@ -284,41 +287,6 @@ func (scb *SorterConfigBlocks) getConfigBlocks(ns types.NameSpacer, group string
 }
 ```
 
-## Backward Compatibility
-
-### v0.6.x Compatibility
-
-Legacy field names are supported through fallback mechanism:
-
-```go
-func (fs *FormatStyle) getFormatLinePrefix() string {
-    if fs.FormatLinePrefix != "" {
-        return fs.FormatLinePrefix
-    }
-    return fs.LinePrefix  // Legacy fallback
-}
-```
-
-All modules provide both new and legacy fields:
-
-```go
-&types.FormatStyle{
-    Name: "frr_vtysh",
-    // New fields (v0.6.0+)
-    FormatLineSeparator: "\" -c \"",
-    // Legacy fields (v0.6.x compatibility)
-    LineSeparator: "\" -c \"",
-}
-```
-
-### v0.7.0 Breaking Changes
-
-Legacy fields will be removed:
-- `lineprefix`, `linesuffix`, `lineseparator`
-- `blockprefix`, `blocksuffix`, `blockseparator`
-
-Users must migrate to `format_*` and `merge_*` prefixed fields.
-
 ## Debugging Tips
 
 ### Enable Verbose Output
@@ -348,6 +316,6 @@ Look for these messages:
 
 ## Related Documentation
 
-- **[YAML Configuration](./YAML-Configuration.md)** - Complete YAML config reference
+- **[YAML Configuration](YAML-Configuration)** - Complete YAML config reference
 - **[Template System](./Template-System.md)** - Template syntax and features
 - **CHANGELOG.md** - v0.6.0 release notes with migration guide

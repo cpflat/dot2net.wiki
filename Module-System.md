@@ -140,10 +140,12 @@ scenario can ask for.
 | **A shared medium** | a bridge node | a `switches:` entry | a collision domain, which has no line of its own |
 | **More than one machine** | one topology file per machine | one spec file per machine | **cannot be expressed** |
 
-The one that catches people is the shell: a startup command with `&&` in it
-works on Kathara and silently does the wrong thing on the other two — the words
-after `&&` become arguments, and the command still exits 0. Write one command
-per line.
+The one that catches people is the shell. A startup command with `&&` in it
+works on Kathara, whose startup file is a shell script, and goes wrong on the
+other two in different ways: containerlab splits the line into words and runs it
+directly, so everything after `&&` becomes an argument and the command still
+exits 0; TiNET's output is piped to a shell on the **host**, so the part after
+`&&` runs there instead of in the container. Write one command per line.
 
 ## What a module can implement
 

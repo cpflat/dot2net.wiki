@@ -69,15 +69,17 @@ Each non-virtual node must have this parameter defined:
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| `image` | Container image | `quay.io/frrouting/frr:8.5.0` |
+| `image` | Container image | `quay.io/frrouting/frr:8.5.4` |
 
 Define this in your NodeClass:
 
 ```yaml
 nodeclass:
   - name: router
+    interface_policy: [p2p]   # addresses for this node's interfaces
+    params: [lo]              # and ip_loopback for the node itself
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
 ```
 
 ## Optional: startup Config Block
@@ -138,11 +140,16 @@ layer:
       - name: p2p
         range: 10.0.0.0/16
         prefix: 30
+      - name: lo
+        type: loopback
+        range: 10.255.0.0/24
 
 nodeclass:
   - name: router
+    interface_policy: [p2p]   # addresses for this node's interfaces
+    params: [lo]              # and ip_loopback for the node itself
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
     config:
       - file: frr.conf
         template:

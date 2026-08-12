@@ -115,14 +115,13 @@ module:
 nodeclass:
   - name: router
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
       # Configure FRR via vtysh commands in startup
       - name: startup
         format: FRRVtyshCLI
         template:
-          - "conf t"
           - "router ospf"
           - "router-id {{ .ip_loopback }}"
           - "network {{ .ip_net }} area 0"
@@ -155,7 +154,7 @@ file:
 nodeclass:
   - name: router
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
       - file: frr.conf
@@ -247,13 +246,12 @@ nodeclass:
   - name: router
     policy: [lo]
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
       - name: startup
         format: FRRVtyshCLI
         template:
-          - "conf t"
           - "router ospf"
           - "router-id {{ .ip_loopback }}"
           - "{{ .interfaces_ospf_cmd }}"
@@ -279,13 +277,15 @@ topology:
   nodes:
     r1:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
+      network-mode: none
       exec:
         - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.1/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
         - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
     r2:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
+      network-mode: none
       exec:
         - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.2/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
         - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.2"

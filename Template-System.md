@@ -26,16 +26,16 @@ In dot2net, each network object (node, interface, connection, etc.) has a **para
 
 ### Namespace Inspection with `dot2net params`
 
-**When writing templates**, use the [`dot2net params`](Command-Reference#dot2net-params) command to discover available variables and validate your template references. This command shows the actual parameter namespace for each object after dot2net processes your configuration.
+**When writing templates**, use the [`dot2net params`](Command-Reference#params---list-available-parameters) command to discover available variables and validate your template references. This command shows the actual parameter namespace for each object after dot2net processes your configuration.
 
 **Template development workflow:**
 1. **Draft initial templates** based on your configuration goals
-2. **Check available variables** using [`dot2net params`](Command-Reference#dot2net-params)
+2. **Check available variables** using [`dot2net params`](Command-Reference#params---list-available-parameters)
 3. **Refine templates** using discovered parameters
 4. **Iterate configuration and templates** as needed
 5. **Test final result** with `dot2net build`
 
-See the [Command Reference](Command-Reference#dot2net-params) for detailed usage examples and filtering options.
+See the [Command Reference](Command-Reference#params---list-available-parameters) for detailed usage examples and filtering options.
 
 ## Object Parameters and Namespace Formation
 
@@ -1075,7 +1075,7 @@ nodeclass:
 
 This demonstrates how **Sort collection** (interface configs) can be **embedded within Hierarchical structure** (main config), and conversely how **Hierarchical assembly** (interface structure) can **contribute to Sort groups** for node-level aggregation.
 
-For detailed configuration syntax and implementation examples, see [YAML Configuration - Template Types](YAML-Configuration#template-types). For template merging and FileFormat details, see [YAML Configuration - File Formats](YAML-Configuration#file-formats).
+For detailed configuration syntax and implementation examples, see [YAML Configuration - Template Types](YAML-Configuration#template-description-styles). For template merging and FileFormat details, see [YAML Configuration - File Formats](YAML-Configuration#file-formats-formatstyle).
 
 ## Advanced Template Features
 
@@ -1240,7 +1240,7 @@ config:
 
 ### 1. **Use `dot2net params` During Template Development**
 
-Use [`dot2net params`](Command-Reference#dot2net-params) to discover available variables and validate template references as you develop.
+Use [`dot2net params`](Command-Reference#params---list-available-parameters) to discover available variables and validate template references as you develop.
 
 **Why this matters:**
 - **Prevents template errors**: Avoid referencing non-existent variables
@@ -1248,7 +1248,7 @@ Use [`dot2net params`](Command-Reference#dot2net-params) to discover available v
 - **Validates cross-references**: Confirm that `opp_`, `node_`, `conn_` references work
 - **Shows actual values**: See computed IPs, names, and derived parameters
 
-See [Command Reference](Command-Reference#dot2net-params) for detailed usage and filtering examples.
+See [Command Reference](Command-Reference#params---list-available-parameters) for detailed usage and filtering examples.
 
 ### 2. **Use Descriptive Template Names**
 
