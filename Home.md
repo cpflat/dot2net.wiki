@@ -12,7 +12,7 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 ### **Core Specification**
 - [DOT File Syntax](DOT-File-Syntax) - Network topology definition using DOT language
 - [YAML Configuration](YAML-Configuration) - Configuration templates and class system
-- [Template System](Template-System) - Template syntax, variables, and conditionals
+- [Template System](Template-System) - Template syntax and variables, how blocks are assembled, and the fields of a config entry
 - [Parameter Generation](Parameter-Generation) - IP assignment, param_rule, and Value class
 - [File Output](File-Output) - File generation and output location control
 - [Command Reference](Command-Reference) - Complete CLI reference
@@ -24,35 +24,15 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 - [Module: Kathara](Module-Kathara) - Kathara lab.conf generation
 - [Module: FRR](Module-FRR) - FRR FormatStyle and file logging
 
-### **Best Practices**
-- [Best Practices](Best-Practices) - Design principles, scalability, and maintainability
-<!-- - [Example Scenarios](Example-Scenarios) - Real-world scenarios (OSPF, BGP, VXLAN, etc.) -->
-<!-- - [Troubleshooting](Troubleshooting) - Common issues and solutions -->
+### **Writing a scenario well**
+- [Best Practices](Best-Practices) - How to design a scenario, what multi-host asks of it, and what to do when something is wrong
 
 ## 🔧 Developer Documentation
 
-### **Architecture**
-- [Architecture Overview](Architecture-Overview) - System design, interfaces, and data structures
-<!-- - [Code Structure](Code-Structure) - Directory structure and main packages -->
-<!-- - [Data Flow](Data-Flow) - DOT parsing → Model building → Config generation -->
-<!-- - [Module Architecture](Module-Architecture) - Module system design -->
-
-### **Internal Implementation**
-- [NetworkModel Design](NetworkModel-Design) - Network model objects and interfaces
-- [FormatStyle Design](FormatStyle-Design) - Two-phase formatting system (Format/Merge)
-<!-- - [Config Generation](Config-Generation) - Configuration generation engine details -->
-<!-- - [Dependency Processing](Dependency-Processing) - Dependency resolution algorithm -->
-<!-- - [Template Engine](Template-Engine) - Template processing implementation -->
-<!-- - [Conflict Detection](Conflict-Detection) - Class conflict detection system -->
-
-### **Development & Testing**
-- [Development Guide](Development-Guide) - Building, testing, and releasing dot2net
-<!-- - [Contributing](Contributing) - How to contribute to the project -->
-
-### **Reference**
-<!-- - [API Reference](API-Reference) - Key functions and structures reference -->
-<!-- - [Large Scale Networks](Large-Scale-Networks) - Performance considerations -->
-<!-- - [Roadmap](Roadmap) - Future plans and TODO items -->
+- [Architecture Overview](Architecture-Overview) - Packages, the path from DOT to generated files, and the module system's place in it
+- [NetworkModel Design](NetworkModel-Design) - The objects the model is built from, and the interfaces they implement
+- [FormatStyle Design](FormatStyle-Design) - The two-phase formatting that keeps control syntax out of templates
+- [Development Guide](Development-Guide) - Building, testing, releasing, and how to contribute
 
 ## 🤝 Community
 
