@@ -19,13 +19,15 @@ topology:
   nodes:
     r1:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
+      network-mode: none
       binds:
-        - r1/etc/frr/frr.conf:/etc/frr/frr.conf
+      - r1/etc/frr/frr.conf:/etc/frr/frr.conf
+      - r1/etc/frr/daemons:/etc/frr/daemons
       exec:
-        - vtysh -b
+      - vtysh -b
   links:
-    - endpoints: [r1:eth0, r2:eth0]
+  - endpoints: ["r1:eth0", "r2:eth0"]
 ```
 
 ### Generated Sections
@@ -82,6 +84,17 @@ A lab whose bridges are provisioned some other way — Ansible, sudo rules, a
 different OVS database — leaves the `use:` line out and gets no script. The
 entry script deletes them again when the lab is destroyed.
 
+## One topology file per machine
+
+When a scenario declares `worker` groups, the topology file becomes
+group-scoped: each machine gets its own, holding its nodes and the links it can
+wire itself. A link that leaves a machine appears in neither, since no topology
+file can make it — see
+[Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
+
+Bind paths are stated from the machine's directory, because containerlab
+resolves a relative bind against the directory holding the topology file.
+
 ## Required Parameters
 
 Each non-virtual node must have these parameters defined:
@@ -135,7 +148,7 @@ file:
 ```yaml
 binds:
   - r1/etc/frr/frr.conf:/etc/frr/frr.conf
-  - r1/daemons:/etc/frr/daemons
+  - r1/etc/frr/daemons:/etc/frr/daemons
 ```
 
 ## Complete Example
@@ -200,17 +213,19 @@ topology:
     r1:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
+      network-mode: none
       binds:
         - r1/etc/frr/frr.conf:/etc/frr/frr.conf
-        - r1/daemons:/etc/frr/daemons
+        - r1/etc/frr/daemons:/etc/frr/daemons
       exec:
         - vtysh -b
     r2:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
+      network-mode: none
       binds:
-        - r2/frr.conf:/etc/frr/frr.conf
-        - r2/daemons:/etc/frr/daemons
+        - r2/etc/frr/frr.conf:/etc/frr/frr.conf
+        - r2/etc/frr/daemons:/etc/frr/daemons
       exec:
         - vtysh -b
   links:

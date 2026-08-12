@@ -86,6 +86,8 @@ Modules extend dot2net with platform-specific functionality:
 | `frr` | FRRouting configuration (adds FRRVtyshCLI format) |
 | `containerlab` | Containerlab topology generation |
 | `tinet` | TiNET configuration generation |
+| `kathara` | Kathara `lab.conf` generation |
+| `assert` | Checks that classes the scenario expects really are applied |
 
 Modules are loaded based on the `module:` field in YAML configuration and can:
 - Add FormatStyles and class definitions

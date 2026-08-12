@@ -68,7 +68,7 @@ router ospf
  ospf router-id 10.0.255.1
  network 10.0.0.0/24 area 0
 !
-interface net0
+interface eth0
  ip address 10.0.0.1/24
 !
 ```
@@ -121,13 +121,13 @@ node:r1 {{ .image }} = quay.io/frrouting/frr:8.5.4
 node:r1 {{ .ip_loopback }} = 10.0.255.1
 node:r1 {{ .kind }} = linux
 node:r1 {{ .name }} = r1
-interface:r1.net0 {{ .conn_name }} = conn0
-interface:r1.net0 {{ .ip_addr }} = 10.0.0.1
-interface:r1.net0 {{ .ip_net }} = 10.0.0.0/24
-interface:r1.net0 {{ .ip_plen }} = 24
-interface:r1.net0 {{ .name }} = net0
-interface:r1.net0 {{ .node_name }} = r1
-interface:r1.net0 {{ .node_ip_loopback }} = 10.0.255.1
+interface:r1.eth0 {{ .conn_name }} = conn0
+interface:r1.eth0 {{ .ip_addr }} = 10.0.0.1
+interface:r1.eth0 {{ .ip_net }} = 10.0.0.0/24
+interface:r1.eth0 {{ .ip_plen }} = 24
+interface:r1.eth0 {{ .name }} = eth0
+interface:r1.eth0 {{ .node_name }} = r1
+interface:r1.eth0 {{ .node_ip_loopback }} = 10.0.255.1
 ```
 
 This shows how parameters are automatically assigned:
@@ -181,8 +181,8 @@ dot2net visual -c input.yaml input.dot
 **Sample output:**
 ```dot
 digraph G {
-	r1->r2 [ dir=none, headlabel="net0\n10.0.0.2", label="10.0.0.0/24", taillabel="net0\n10.0.0.1" ];
-	r2->r3 [ dir=none, headlabel="net0\n10.0.1.2", label="10.0.1.0/24", taillabel="net1\n10.0.1.1" ];
+	r1->r2 [ dir=none, headlabel="eth0\n10.0.0.2", label="10.0.0.0/24", taillabel="eth0\n10.0.0.1" ];
+	r2->r3 [ dir=none, headlabel="eth0\n10.0.1.2", label="10.0.1.0/24", taillabel="eth1\n10.0.1.1" ];
 	r1 [ label="r1\nlo: 10.0.255.1" ];
 	r2 [ label="r2\nlo: 10.0.255.2" ];
 	r3 [ label="r3\nlo: 10.0.255.3" ];
@@ -249,7 +249,7 @@ dot2net data -c input.yaml input.dot
       },
       "interfaces": [
         {
-          "name": "net0",
+          "name": "eth0",
           "params": {
             "conn_name": "conn0",
             "ip_addr": "10.0.0.1",

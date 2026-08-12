@@ -41,12 +41,24 @@ file:
 |-------|-------------|---------|
 | `name` | File identifier (referenced by ConfigTemplate.file) | Required |
 | `path` | Where the file goes inside the container. Also decides where it is written in the output | "" |
-| `scope` | `network` or `node` - determines file generation scope | `node` |
+| `scope` | `network`, `group` or `node` - what the file is generated for | `node` |
 | `output` | `root` or `node` - output directory location | Inferred from scope |
 | `name_prefix` | Prefix for output filename | "" |
 | `name_suffix` | Suffix for output filename | "" |
 | `provide` | How the file reaches the container: `mount` or `copy` | `mount` |
 | `executable` | Write the file with the executable bit set | `false` |
+
+### Scope: what a file is generated for
+
+| Scope | One file per | Aggregations it can use |
+|---|---|---|
+| `network` | the whole lab | `{{ .nodes_<name> }}`, `{{ .groups_<name> }}` |
+| `group` | each group of a class | the group's own children — a connection with one end outside the group is not one of them |
+| `node` (default) | each node | `{{ .interfaces_<name> }}` |
+
+A group-scoped file is what makes a lab larger than one machine work: each
+machine's file holds its own nodes and the links it can wire itself. See
+[Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
 
 ### Output Location Control
 

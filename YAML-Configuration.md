@@ -69,7 +69,7 @@ dot2net supports automatic naming for multiple object types using prefix-based n
 
 | Object Type | Default Prefix | Example Names |
 |-------------|----------------|---------------|
-| Interface | `"net"` | `net0`, `net1`, `net2` |
+| Interface | `"eth"` | `eth0`, `eth1`, `eth2` |
 | Connection | `"conn"` | `conn0`, `conn1`, `conn2` |
 | Segment | `"seg"` | `seg0`, `seg1`, `seg2` |
 | Node | `"node"` | `node0`, `node1`, `node2` |
@@ -92,7 +92,7 @@ connectionclass:
 # Custom segment naming
 segmentclass:
   - name: network_segment
-    prefix: "net"  # Generates: net0, net1, net2...
+    prefix: "net"  # Generates: eth0, eth1, eth2...
 
 # Custom node naming (when nodeautoname: true)
 nodeclass:
@@ -121,7 +121,7 @@ segmentclass:
     config:
       - name: network_entry
         template:
-          - "- name: {{ .name }}"  # Outputs: net0, net1, etc.
+          - "- name: {{ .name }}"  # Outputs: eth0, eth1, etc.
 ```
 
 #### Benefits
@@ -139,7 +139,7 @@ Define output files and their properties. For detailed explanation, see [File Ou
 file:
   - name: frr.conf
     path: /etc/frr/frr.conf  # Target path on nodes
-    scope: node  # "node" (per-node, default) or "network" (single file)
+    scope: node  # "node" (per-node, default), "group" (per group) or "network" (one file)
     format: frr_format  # Reference to format definition
     output: node  # "node" (subdirectory) or "root" (lab root)
     name_prefix: ""  # Prefix for output filename
@@ -546,6 +546,50 @@ module_config:
 | `<module>.generate_scripts` | Write an entry point script (`containerlab.sh`, `tinet.sh`, `kathara.sh`) that deploys, destroys, collects and execs. See [Command Reference](Command-Reference#entry-point-scripts). |
 | `kathara.mount_dirs` | Directories inside a device that dot2net supplies entirely. See [Module: Kathara](Module-Kathara). |
 
+### When several classes apply to one object
+
+An object usually carries more than one class: what the DOT file names, what
+`class_policy` adds, what a class pulls in with `use:`, and what a module
+attaches. They are combined rather than one overriding the rest, and where two
+of them say different things, **the stronger one wins**.
+
+Weakest to strongest:
+
+| | Where it comes from |
+|---|---|
+| 1. module | classes a module attaches, and classes pulled in with `use:` from a module |
+| 2. base | classes named in `class_policy.<type>.base` |
+| 3. the author's own | classes named in the DOT file, and `class_policy.<type>.default` |
+| 4. value labels in the DOT file | `r1 [image=...]` — applied before any class, so they beat all of them |
+
+Modules are the weakest on purpose: they supply defaults, and what the author
+writes has to win over them. A module that must *force* a value does not win
+silently — it checks and reports, which is why asking Kathara for an interface
+prefix other than `eth` is an error rather than a setting quietly ignored.
+
+**Two classes of the same strength saying different things is an error**, not a
+race. There is nothing to say which of them the author meant.
+
+```yaml
+class_policy:
+  node:
+    base: [common]
+
+nodeclass:
+  - name: common
+    values: {image: quay.io/frrouting/frr:8.5.0}   # weaker
+  - name: edge
+    values: {image: quay.io/frrouting/frr:9.0.0}   # written on the node: wins
+```
+
+What "wins" means depends on the field:
+
+| Field | How they combine |
+|---|---|
+| `values`, `params`, `config`, `collect` | **added together**. The classes contribute; a conflict is only when two of the same strength set the same key differently |
+| `deploy`, `prefix`, and other single-valued fields | **the strongest wins**. A class that says nothing makes no claim, so it never conflicts |
+| `use` | attaches the named class. It is not inheritance: the attached class stands beside this one, at the tier it came from |
+
 ### Class Policy
 
 Two class names used to be magic: `all` applied to every object, and `default`
@@ -697,7 +741,7 @@ segmentclass:
 
 **Key attributes:**
 - `layer` - Protocol layer for this segment type
-- `prefix` - Automatic naming prefix (generates names like `net0`, `net1`)
+- `prefix` - Automatic naming prefix (generates names like `eth0`, `eth1`)
 - `params` - Parameter rules for automatic value assignment
 - Segments are automatically detected from network topology
 - Segment templates use `{{ .name }}` for self-reference
@@ -986,9 +1030,9 @@ interfaceclass:
 
 **Result in frr.conf:**
 ```
-interface net0
+interface eth0
  ip address 10.0.0.1/24
-interface net1
+interface eth1
  ip address 10.0.0.5/24
 router ospf
  router-id 10.255.0.1

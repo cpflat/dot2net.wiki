@@ -248,16 +248,16 @@ topology:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
       exec:
-        - vtysh -c "conf t" -c "int net0" -c "ip addr 10.0.0.1/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
+        - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.1/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
         - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
     r2:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
       exec:
-        - vtysh -c "conf t" -c "int net0" -c "ip addr 10.0.0.2/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
+        - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.2/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
         - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.2"
   links:
-    - endpoints: [r1:net0, r2:net0]
+    - endpoints: [r1:eth0, r2:eth0]
 ```
 
 ## See Also

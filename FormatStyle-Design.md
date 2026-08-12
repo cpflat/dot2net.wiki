@@ -190,13 +190,13 @@ format:
 
 Template output:
 ```
-["ip addr add 10.0.1.1/24 dev net0", "ip link set net0 up"]
+["ip addr add 10.0.1.1/24 dev eth0", "ip link set eth0 up"]
 ```
 
 Result:
 ```yaml
-      - cmd: ip addr add 10.0.1.1/24 dev net0
-      - cmd: ip link set net0 up
+      - cmd: ip addr add 10.0.1.1/24 dev eth0
+      - cmd: ip link set eth0 up
 ```
 
 ### Complex Example with All Fields

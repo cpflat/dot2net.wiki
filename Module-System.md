@@ -44,7 +44,7 @@ interfaceclass:
   - name: ospf
     config:
       - name: ospf_config
-        format: frrVtysh      # Provided by frr module
+        format: FRRVtyshCLI      # Provided by frr module
         template:
           - "router ospf"
           - " network {{ .ip_network }} area 0"
@@ -52,7 +52,7 @@ interfaceclass:
 
 | Module | FormatStyles |
 |--------|--------------|
-| frr | `frrVtysh`, `frrDaemons`, `frrVtyshConf` |
+| frr | `FRRVtyshCLI` |
 | containerlab | `clabCmd` |
 | tinet | `tinetSpecCmd` |
 
@@ -174,7 +174,7 @@ nodeclass:
       kind: linux
     config:
       - file: frr.conf
-        format: frrVtysh        # From frr module
+        format: FRRVtyshCLI        # From frr module
         template:
           - "hostname {{ .name }}"
           - "!"
@@ -189,7 +189,7 @@ Result:
 output/
 ├── topo.yaml           # From containerlab module
 ├── r1/
-│   └── frr.conf        # User-defined, formatted with frrVtysh
+│   └── frr.conf        # User-defined, formatted with FRRVtyshCLI
 └── r2/
     └── frr.conf
 ```
@@ -200,7 +200,9 @@ output/
 |--------|---------|---------------|
 | containerlab | Containerlab topology generation | [Module: Containerlab](Module-Containerlab) |
 | tinet | TiNET specification generation | [Module: TiNET](Module-TiNet) |
-| frr | FRR configuration FormatStyles | [Module: FRR](Module-FRR) |
+| kathara | Kathara `lab.conf` generation | [Module: Kathara](Module-Kathara) |
+| frr | FRR FormatStyle and file logging | [Module: FRR](Module-FRR) |
+| assert | Checks that classes the scenario expects really are applied | [Module System](Module-System#the-assert-module) |
 
 ## See Also
 

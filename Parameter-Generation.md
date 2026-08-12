@@ -55,7 +55,7 @@ When IP addresses or networks are specified via ValueLabel in DOT:
 
 ```dot
 r1 -- r2 [ip="192.168.100.0/24"]     // Reserve network for this segment
-r1 [net0:ip="192.168.100.1"]          // Reserve specific IP for interface
+r1 [eth0:ip="192.168.100.1"]          // Reserve specific IP for interface
 ```
 
 - **Network reservation**: The segment uses the specified prefix instead of auto-allocation

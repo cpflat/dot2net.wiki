@@ -175,18 +175,28 @@ Defines configuration behavior using YAML:
 
 **Key sections:**
 ```yaml
-classes:
-  node:
-    router:
-      # Router configuration
+file:                        # the files to generate
+  - name: frr.conf
+    path: /etc/frr/frr.conf  # where it goes inside the container
 
-  interface:
-    default:
-      # Interface configuration
+layer:                       # address spaces and how they are handed out
+  - name: ip
+    default_connect: true
+    policy:
+      - name: ip
+        range: 10.0.0.0/16
+        prefix: 24
 
-files:
-  - format: ...
-    template: ...
+nodeclass:                   # what a node of this class carries
+  - name: router
+    values: {image: quay.io/frrouting/frr:8.5.4}
+    config:
+      - file: frr.conf
+        template: ["hostname {{ .name }}"]
+
+interfaceclass:              # and an interface of this class
+  - name: default
+    config: []
 ```
 
 Learn more: [YAML Configuration](YAML-Configuration)

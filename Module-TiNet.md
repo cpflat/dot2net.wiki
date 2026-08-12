@@ -15,15 +15,9 @@ The TiNET module generates `spec.yaml`, the specification file for TiNET:
 ```yaml
 nodes:
   - name: r1
-    image: quay.io/frrouting/frr:8.5.0
-    interfaces:
-      - { name: eth0, type: direct, args: r2#eth0 }
-    sysctls:
-      - sysctl: net.ipv4.ip_forward=1
-    mounts:
-      - { src: ./r1/etc/frr/frr.conf, dst: /etc/frr/frr.conf }
-
-switches: []
+    image: quay.io/frrouting/frr:8.5.4
+    interfaces: [{name: eth0, type: direct, args: r2#eth0}]
+    mounts: [$PWD/r1/etc/frr/frr.conf:/etc/frr/frr.conf, $PWD/r1/etc/frr/daemons:/etc/frr/daemons]
 
 node_configs:
   - name: r1
@@ -36,14 +30,38 @@ node_configs:
 | Section | Source | Description |
 |---------|--------|-------------|
 | `nodes` | DOT nodes | Node definitions with image, interfaces, mounts |
-| `switches` | - | Switch definitions (if any) |
+| `switches` | `deploy: platform` nodes | Shared media TiNET realizes as bridges. The section is left out entirely when a scenario has none |
 | `node_configs` | `startup` block | Commands to run on each node |
 
 ### Automatic Features
 
 - **interfaces**: Automatically generated from DOT edge definitions
-- **mounts**: Generated from [FileDefinitions](File-Output#file-definition) that have `path` set
+- **mounts**: Generated from [FileDefinitions](File-Output#file-definition) that have `path` set. They start with `$PWD/`: TiNET passes the string to `docker run -v`, which refuses a relative source, and the output of `tinet up` is meant to be piped to a shell that expands it — against the directory the lab is brought up from, which is where the spec file sits
 - **cmds**: Generated from user-defined `startup` config block
+
+## One spec file per machine
+
+When a scenario declares `worker` groups, the spec file becomes group-scoped:
+each machine gets its own, holding its nodes and the links it can wire itself. A
+link that leaves a machine appears in neither, since no spec file can make it —
+see [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
+Mount paths become relative to the machine's directory.
+
+## Entry script
+
+```yaml
+module_config:
+  tinet:
+    generate_scripts: true
+```
+
+writes `tinet.sh`, which carries the parts that are easy to get wrong: TiNET
+brings a lab up in two steps (`up` creates the nodes, `conf` applies
+`node_configs`), its output is a shell script meant to be piped, and it prints
+one line that is not a command when an interface attaches to a switch — which
+the pipe has to drop or the shell stops there.
+
+See [Command Reference](Command-Reference#entry-point-scripts).
 
 ## Required Parameters
 

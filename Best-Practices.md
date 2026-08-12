@@ -109,9 +109,8 @@ dot2net visual -c input.yaml input.dot | dot -Tpdf > network.pdf
 # 3. Test configuration generation
 dot2net build -c input.yaml input.dot
 
-# 4. Validate specific platform output
-dot2net tinet -c input.yaml input.dot    # TiNET output
-dot2net clab -c input.yaml input.dot     # Containerlab output
+# 4. See what would be written, and how each file reaches its container
+dot2net files -v -c input.yaml input.dot
 ```
 
 ### Common Design Patterns
@@ -195,7 +194,7 @@ dot2net clab -c input.yaml input.dot     # Containerlab output
 #### Error Message Analysis
 
 **Read error messages carefully to identify context:**
-- Look for object identification (e.g., "for node:r1", "for interface:net0")
+- Look for object identification (e.g., "for node:r1", "for interface:eth0")
 - Note the specific template name causing the error
 - Identify whether the issue is parameter-related or template reference-related
 

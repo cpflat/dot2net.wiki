@@ -58,9 +58,9 @@ These parameters are automatically assigned by dot2net based on object structure
 
 **Interface examples:**
 ```
-{{ .name }}          // Interface name (e.g., "net0", "eth1")
+{{ .name }}          // Interface name (e.g., "eth0", "eth1")
 {{ .node_name }}     // Parent node name (e.g., "r1")
-{{ .opp_name }}      // Opposite interface name (e.g., "net0")
+{{ .opp_name }}      // Opposite interface name (e.g., "eth0")
 {{ .opp_node_name }} // Opposite node name (e.g., "r2")
 ```
 
@@ -202,7 +202,7 @@ param_rule:
 
 **Interface Object Parameters:**
 ```
-{{ .name }}          // Auto: Interface name (e.g., "net0")
+{{ .name }}          // Auto: Interface name (e.g., "eth0")
 {{ .ip_addr }}       // IP: Interface IP (e.g., "10.0.0.1")
 {{ .ip_plen }}       // IP: Prefix length (e.g., "24")
 {{ .vlan_tag }}      // DOT: VLAN tag from Value Label
@@ -253,11 +253,11 @@ When dot2net processes the network model, it adds relationship-based parameters 
 
 #### Complete Namespace Example
 
-For interface `r1.net0` in a BGP scenario, the complete namespace combines:
+For interface `r1.eth0` in a BGP scenario, the complete namespace combines:
 
 **Stage 1 (Individual parameters):**
 ```
-name: net0              // Auto: Interface name
+name: eth0              // Auto: Interface name
 ip_addr: 10.0.0.1      // IP: Interface address
 ip_plen: 24            // IP: Prefix length
 ```
@@ -274,7 +274,7 @@ conn_name: r1--r2      // Connection name
 conn_vlan_id: 100      // Connection VLAN (if applicable)
 
 # From opposite interface (opp_ prefix)
-opp_name: net0         // Opposite interface name
+opp_name: eth0         // Opposite interface name
 opp_ip_addr: 10.0.0.2  // Opposite interface IP
 opp_node_name: r2      // Opposite node name
 opp_node_group_as: 65000  // Opposite node's AS
@@ -291,13 +291,13 @@ template:
 
 #### Real Example: Complete Namespace Formation
 
-From `example/basic_bgp/`, interface `r1.net0` demonstrates the complete 2-stage namespace formation:
+From `example/basic_bgp/`, interface `r1.eth0` demonstrates the complete 2-stage namespace formation:
 
 **Stage 1 - Individual object parameters:**
 ```
-interface:r1.net0
+interface:r1.eth0
   # Automatic parameters
-  name: net0
+  name: eth0
 
   # IP-related parameters
   ip_addr: 10.0.0.1
@@ -307,7 +307,7 @@ interface:r1.net0
 
 **Stage 2 - Cross-object relationship additions:**
 ```
-interface:r1.net0
+interface:r1.eth0
   # From parent node (node_ prefix)
   node_name: r1
   node_kind: linux
@@ -315,7 +315,7 @@ interface:r1.net0
   node_group_as: 65001
 
   # From opposite interface (opp_ prefix)
-  opp_name: net0
+  opp_name: eth0
   opp_ip_addr: 10.0.0.2
   opp_node_name: r2
   opp_node_group_as: 65000
@@ -475,9 +475,9 @@ interfaceclass:
 Neighbor Object Namespace = Parent Interface Namespace + Neighbor-specific Parameters
 ```
 
-**Example**: Interface `r1.net0` with neighbor `r2.net0`
-- **Inherited**: `{{ .name }}` = `r1.net0`, `{{ .ip_addr }}` = `10.0.0.1`
-- **Neighbor-specific**: `{{ .n_name }}` = `r2.net0`, `{{ .n_ip_addr }}` = `10.0.0.2`
+**Example**: Interface `r1.eth0` with neighbor `r2.eth0`
+- **Inherited**: `{{ .name }}` = `r1.eth0`, `{{ .ip_addr }}` = `10.0.0.1`
+- **Neighbor-specific**: `{{ .n_name }}` = `r2.eth0`, `{{ .n_ip_addr }}` = `10.0.0.2`
 
 #### Member Namespace
 
@@ -485,8 +485,8 @@ Neighbor Object Namespace = Parent Interface Namespace + Neighbor-specific Param
 Member Object Namespace = Parent Object Namespace + Member-specific Parameters
 ```
 
-**Example**: Interface `r1.net0` with member `r3.adv0`
-- **Inherited**: `{{ .name }}` = `r1.net0`, `{{ .node_as }}` = `65001`
+**Example**: Interface `r1.eth0` with member `r3.adv0`
+- **Inherited**: `{{ .name }}` = `r1.eth0`, `{{ .node_as }}` = `65001`
 - **Member-specific**: `{{ .m_name }}` = `r3.adv0`, `{{ .m_ipv4_net }}` = `192.168.3.0/24`
 
 ### Advanced Examples
@@ -732,7 +732,7 @@ networkclass:
       - name: networks_section
         template:
           - "networks:"
-          - "{{ .segments_network_config }}"
+          - "{{ .segments_ip_network_config }}"
 
       # Organize device-level sections
       - name: devices_section
@@ -753,7 +753,7 @@ networkclass:
 - **Section-based organization**: Each major section has dedicated templates
 - **Cross-object integration**: Different object types contribute to different sections
 - **Template embedding**: `{{ .self_section_name }}` provides precise positioning
-- **Child object collection**: `{{ .segments_template_name }}`, `{{ .nodes_template_name }}` gather contributions
+- **Child object collection**: `{{ .segments_<layer>_<name> }}`, `{{ .nodes_template_name }}` gather contributions
 
 #### Basic Example Pattern
 
@@ -790,7 +790,7 @@ Hierarchical templates use specific syntax patterns for embedding other template
 **Child Object Embedding:**
 ```yaml
 - "{{ .interfaces_template_name }}"  # Embed template from all interfaces
-- "{{ .segments_network_entry }}"    # Embed template from all segments
+- "{{ .segments_ip_network_entry }}"    # Embed template from all segments
 - "{{ .nodes_node_entry }}"          # Embed template from all nodes
 ```
 - Collects templates from child objects
@@ -1202,7 +1202,7 @@ config:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `{{ .name }}` | Interface name | `net0` |
+| `{{ .name }}` | Interface name | `eth0` |
 | `{{ .ip_addr }}` | IP address | `10.0.0.1` |
 | `{{ .ip_plen }}` | Prefix length | `24` |
 | `{{ .node_name }}` | Parent node name | `r1` |
@@ -1221,7 +1221,7 @@ config:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `{{ .n_name }}` | Neighbor interface name | `net0` |
+| `{{ .n_name }}` | Neighbor interface name | `eth0` |
 | `{{ .n_ip_addr }}` | Neighbor IP address | `10.0.0.2` |
 | `{{ .n_node_name }}` | Neighbor node name | `r2` |
 | `{{ .n_node_as }}` | Neighbor node AS number | `65002` |
