@@ -60,13 +60,66 @@ interfaceclass:
 
 Modules may require specific config blocks or parameters:
 
-| Module | Required Parameters | Required Config Blocks |
-|--------|---------------------|------------------------|
-| containerlab | `image`, `kind` | `startup` (optional) |
-| tinet | `image` | `startup` (optional) |
-| frr | - | - |
+| Module | Required Parameters |
+|--------|---------------------|
+| containerlab | `image`, `kind` |
+| tinet | `image` |
+| kathara | `image` (a device without one takes Kathara's base image) |
+| frr | - |
 
 If requirements are not met, dot2net reports an error.
+
+## Where a module and a scenario meet
+
+A module and a scenario have to pass names to each other, and which names may
+cross is a short list rather than a growing one. Two kinds, and no others:
+
+| What crosses | Where the scenario writes it | What it means |
+|---|---|---|
+| the **class names** a module publishes | `use:` | "give this node what that class carries" |
+| the **value names** a module publishes | `values:` | "and set it up like this" |
+| the **hook names dot2net itself owns** | `config: - name:` | "run this, wherever this platform runs such things" |
+
+A module's own block names are its business. A scenario naming one would be
+reaching into a module's insides, and the ways the two can talk to each other
+would multiply with every module and every feature until nobody could say what
+they are.
+
+### The hooks
+
+| Hook | When | Where each platform puts it |
+|---|---|---|
+| `startup` | once the node is up | containerlab `exec:`, TiNET `cmds:`, Kathara `<device>.startup` |
+| `teardown` | while the node is still up, before the lab is destroyed | the entry script runs them |
+
+```yaml
+nodeclass:
+  - name: router
+    config:
+      - name: startup
+        template:
+          - "ip link set lo up"
+```
+
+A class pulled in with `use:` can define a template under a hook name too, and
+what the module has to do is merged **ahead** of what the scenario asked for
+there — a scenario's commands run on ground the module has prepared. So a
+scenario writes one line and nothing else:
+
+```yaml
+nodeclass:
+  - name: router
+    use: [frrLogFile]      # the module adds its own commands to this node's startup
+```
+
+Two classes of the scenario's own naming one hook is still rejected: nothing
+would say which of them wins.
+
+### Names that begin with an underscore
+
+A module's internal classes are named `_clabNode`, `_katharaInterface` and so
+on. The underscore says the same thing the rule above says: these are not for a
+scenario to name.
 
 ## Combining Modules
 
