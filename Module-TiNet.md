@@ -198,30 +198,30 @@ node_configs:
 
 ## Running the Lab
 
-With `module_config.tinet.generate_scripts: true`:
-
 ```bash
 dot2net build -c input.yaml input.dot
 
-sudo ./tinet.sh deploy      # up and conf, piped correctly
-sudo ./tinet.sh exec r1 ip addr
-sudo ./tinet.sh destroy     # teardown, collect, then down
-```
-
-This is the recommended way here more than anywhere else: TiNET brings a lab up
-in two steps, its output is a shell script meant to be piped, and it prints one
-line that is not a command when an interface attaches to a switch — which the
-pipe has to drop or the shell stops there. The script does all of that. See
-[Command Reference](Command-Reference#entry-point-scripts).
-
-By hand, the same thing is:
-
-```bash
 tinet up -c spec.yaml   | grep -v '<->' | sudo sh
 tinet conf -c spec.yaml | grep -v '<->' | sudo sh
 tinet down -c spec.yaml | grep -v '<->' | sudo sh
 ```
 
+The `grep` is not optional: TiNET prints one line that is not a command when an
+interface attaches to a switch, and the shell stops there without it.
+
+### With an entry script
+
+`module_config.tinet.generate_scripts: true` (off by default) writes `tinet.sh`,
+which carries the two-step deploy and that pipe for you:
+
+```bash
+sudo ./tinet.sh deploy      # up and conf
+sudo ./tinet.sh exec r1 ip addr
+sudo ./tinet.sh destroy     # teardown, collect, then down
+```
+
+A scenario that collects files or has teardown commands needs the script for
+them to happen. See [Command Reference](Command-Reference#entry-point-scripts).
 ## Comparison with Containerlab
 
 | Feature | TiNET | Containerlab |

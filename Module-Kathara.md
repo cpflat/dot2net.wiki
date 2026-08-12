@@ -99,27 +99,32 @@ module_config:
 
 ## Running the Lab
 
-With `module_config.kathara.generate_scripts: true`:
+The lab is the `kathara/` directory, so Kathara is run from inside it:
 
 ```bash
 dot2net build -c input.yaml input.dot
 
+cd kathara
+sudo kathara lstart --noterminals
+sudo kathara lclean
+```
+
+### With an entry script
+
+`module_config.kathara.generate_scripts: true` (off by default) writes
+`kathara/kathara.sh`:
+
+```bash
 sudo ./kathara/kathara.sh deploy
 sudo ./kathara/kathara.sh exec r1 vtysh -c "show ip ospf neighbor"
 sudo ./kathara/kathara.sh destroy      # teardown, collect, then lclean
 ```
 
-The script knows where its files are and how to reach a device, which matters
-here: Kathara reads its files from the directory it runs in, and `kathara exec`
-cannot pass a command containing `-c`. See
+It knows where its files are and how to reach a device, which matters here:
+Kathara reads its files from the directory it runs in, and `kathara exec` cannot
+pass a command containing `-c`. A scenario that collects files or has teardown
+commands needs the script for them to happen. See
 [Command Reference](Command-Reference#entry-point-scripts).
-
-By hand:
-
-```bash
-cd kathara && sudo kathara lstart --noterminals
-```
-
 ## See Also
 
 - [Module System](Module-System) - How modules work, and where a module and a scenario meet

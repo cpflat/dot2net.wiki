@@ -245,36 +245,29 @@ topology:
 
 ## Running the Lab
 
-```yaml
-module_config:
-  containerlab:
-    generate_scripts: true
-```
-
-writes `containerlab.sh` beside the topology, and that is the recommended way to
-run the lab:
-
 ```bash
 dot2net build -c input.yaml input.dot
 
+sudo containerlab deploy -t topo.yaml
+sudo containerlab destroy -t topo.yaml --cleanup
+```
+
+### With an entry script
+
+`module_config.containerlab.generate_scripts: true` (off by default) writes
+`containerlab.sh` beside the topology:
+
+```bash
 sudo ./containerlab.sh deploy
 sudo ./containerlab.sh exec r1 vtysh -c "show ip ospf neighbor"
 sudo ./containerlab.sh destroy
 ```
 
-The script is not a convenience wrapper. `destroy` runs the lab's `teardown`
-commands, copies out the files it collects, destroys the lab and deletes the
-bridges it made — in that order, reporting any step that failed. None of that
-happens if containerlab is called directly. See
-[Command Reference](Command-Reference#entry-point-scripts).
-
-Without the script, the generated files are still an ordinary containerlab lab:
-
-```bash
-sudo containerlab deploy -t topo.yaml
-sudo containerlab destroy -t topo.yaml --cleanup
-```
-
+Its `destroy` does more than containerlab's own: it runs the lab's `teardown`
+commands, copies out the files it collects, destroys the lab, and deletes the
+bridges `setup-bridges.sh` made — reporting any step that failed. A scenario
+that collects files or has teardown commands needs the script for them to
+happen at all. See [Command Reference](Command-Reference#entry-point-scripts).
 ## See Also
 
 - [Module System](Module-System) - How modules work
