@@ -226,11 +226,40 @@ DOT class labels correspond to YAML class definitions. Here's the complete mappi
 |---------------|-------------------|---------------------|---------|
 | **Node** | `xlabel="router"` | `nodeclass: - name: router` | Device type and configuration |
 | **Interface** | `taillabel="trunk"` or `headlabel="trunk"` | `interfaceclass: - name: trunk` | Interface type and configuration |
-| **Connection** | `label="vlan_conn"` | `connectionclass: - name: vlan_conn` | Connection-level configuration |
-| **Group** | `label="datacenter"` (in subgraph) | `groupclass: - name: datacenter` | Group/cluster configuration |
+| **Connection** | `label="vlan_conn"` or `xlabel="vlan_conn"` | `connectionclass: - name: vlan_conn` | Connection-level configuration |
+| **Group** | `label="datacenter"` or `xlabel="datacenter"` (in subgraph) | `groupclass: - name: datacenter` | Group/cluster configuration |
 | **Segment** | `label="segment#vlan_seg"` | `segmentclass: - name: vlan_seg` | Network segment configuration |
 
 Each class label in your DOT file must have a corresponding class definition in your YAML configuration file.
+
+**`xlabel` works on edges and subgraphs too**, not only on nodes. Graphviz draws
+`label` on an edge as text along it and on a subgraph as a caption, so a file
+that carries classes in `label` renders with the class names written across the
+picture. `xlabel` keeps the drawing clean. Both are read.
+
+A node's `label`, on the other hand, is **not** read as a class: it is the name
+Graphviz draws, and taking it as a class would turn every ordinary label into a
+class that does not exist.
+
+### Placing nodes on machines
+
+A lab larger than one machine is drawn as one topology, with each machine as a
+subgraph of the `worker` class — the one class name dot2net reserves:
+
+```dot
+graph {
+  subgraph host1 { xlabel="worker"; r1; r2; }
+  subgraph host2 { xlabel="worker"; r3; r4; }
+  r1 -- r2;
+  r2 -- r3;                     # this link leaves a machine
+  r3 -- r4;
+}
+```
+
+dot2net works out which links leave a machine from the drawing, so no edge
+carries an annotation saying it a second time. What follows — a topology file
+per machine, the bridges that replace a segment reaching across — is described
+in [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
 
 ### Node Class Labels
 

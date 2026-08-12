@@ -15,7 +15,6 @@ Global settings control project-wide behavior:
 ```yaml
 global:
   path: local  # "local" = files in config dir, "default" = working dir
-  mountsourcepath: local  # "local" or "abs" for mount paths
   nodeautoname: true  # Enable automatic node renaming
   max_address_count: 65536  # Cap on addresses/prefixes enumerated per pool
   ignore_undefined_class: false  # Skip (true) or error (false) on undefined class labels
@@ -30,9 +29,6 @@ global:
   - `"local"`: Paths relative to input.yaml directory
   - `"default"`: Paths relative to current working directory (shell execution location)
 
-- **`mountsourcepath`**: Mount path format for TiNET/Containerlab file bindings
-  - `"local"`: Use relative paths for file mounts (standard)
-  - `"abs"`: Use absolute paths for file mounts
 
 - **`nodeautoname`**: Automatic node renaming
   - `true`: Ignore DOT file node names, generate names using NodeClass prefix settings
@@ -181,7 +177,6 @@ format:
 
 **Backward Compatibility (v0.6.x):**
 
-Legacy field names are still supported for compatibility but will be removed in v0.7.0:
 - `lineprefix` → `format_lineprefix`
 - `linesuffix` → `format_linesuffix`
 - `lineseparator` → `format_lineseparator`

@@ -121,6 +121,45 @@ A module's internal classes are named `_clabNode`, `_katharaInterface` and so
 on. The underscore says the same thing the rule above says: these are not for a
 scenario to name.
 
+## What the three platforms differ in
+
+A scenario is written once, but the platforms are not alike, and where they
+differ dot2net either hides it or reports it. This table is what was measured
+while the modules were built; it is here because the differences decide what a
+scenario can ask for.
+
+| | containerlab | TiNET | Kathara |
+|---|---|---|---|
+| **Entry file** | `topo.yaml` at the output root | `spec.yaml` at the output root | `kathara/lab.conf` — the lab is a directory |
+| **How a file reaches a container** | bind mount, per file | bind mount, per file | `volume`, **per directory only** — hence `mount_dirs` |
+| **Mount source paths** | relative, resolved against the topology file's directory | **absolute**: the output is piped to a shell, so `$PWD/` is prefixed | relative, resolved against the lab directory |
+| **Where startup commands go** | `exec:` | `cmds:` | `<device>.startup` |
+| **Are commands run through a shell** | **no** — the line is split into words, so `&&`, pipes and redirection do not work | **no** | **yes** — the startup file is a shell script |
+| **Management network** | attached by default, **off in dot2net's output** unless asked for | none | none |
+| **Interface names** | dot2net's own | dot2net's own | **`ethN` only**, derived from the index in `lab.conf` |
+| **A shared medium** | a bridge node | a `switches:` entry | a collision domain, which has no line of its own |
+| **More than one machine** | one topology file per machine | one spec file per machine | **cannot be expressed** |
+
+The one that catches people is the shell: a startup command with `&&` in it
+works on Kathara and silently does the wrong thing on the other two — the words
+after `&&` become arguments, and the command still exits 0. Write one command
+per line.
+
+## What a module can implement
+
+A module must supply `UpdateConfig`, where it registers what it adds to the
+configuration — file definitions, classes, format styles, parameter rules. The
+rest are optional, and a module implements only the ones it needs. Each runs at
+a fixed point while the model is built, which is what decides what it can see.
+
+| Interface | When it runs | What it is for |
+|---|---|---|
+| `UpdateConfig` (required) | before the model exists, with the scenario's configuration already loaded | register the module's own files, classes and formats. A module can read the scenario here — which is how the containerlab module knows whether to write one topology file or one per machine |
+| `ObjectClassifier` | after the topology is built, before class labels are resolved | attach the module's classes to the objects that need them, and reshape the topology if it must. A label attached later would never become a class |
+| `ParameterProvider` | after objects are named, before addresses and `param_rule` are assigned | supply parameters that depend on the model — the endpoint names containerlab needs, the collision domain each Kathara interface sits on |
+| `RequirementChecker` | after the model is complete, before files are generated | report what the platform cannot express, in the scenario's own words: a device name Kathara rejects, a directory it was not told it owns |
+| `ParameterGenerator` | while `param_rule`s of `attach` mode are evaluated | produce the value sets behind a rule the module registered, such as the bind mounts of a node |
+
 ## The assert module
 
 `assert` checks that classes the scenario expects to matter really are applied.
