@@ -33,6 +33,7 @@ This separation enables **topology-driven configuration** where changing the net
 ### Deployment platforms (choose one):
 - [Containerlab](https://containerlab.dev/) - container-based network labs
 - [TiNET](https://github.com/tinynetwork/tinet) - Linux namespace-based emulation
+- [Kathara](https://www.kathara.org/) - container-based emulation built for teaching
 - Manual deployment to physical/virtual equipment
 
 ---
@@ -111,6 +112,7 @@ This command:
   - `r1/`, `r2/`, `r3/` - Node-specific configuration directories
   - `topo.yaml` - Containerlab deployment specification
   - `spec.yaml` - TiNET deployment specification
+  - `kathara/lab.conf` - Kathara lab definition (with `module: [kathara]`)
 
 ### Step 4: Deploy the Network
 
@@ -143,6 +145,21 @@ sudo ip netns exec r1 ping <r3_ip>
 
 # Cleanup
 tinet down -c spec.yaml | sudo sh -x
+```
+
+#### Option C: Deploy with Kathara
+
+The lab is the `kathara/` directory, so Kathara is run from inside it:
+
+```bash
+cd kathara
+sudo kathara lstart --noterminals
+
+# Test connectivity
+sudo docker exec "$(sudo docker ps --filter name=_r1_ -q | head -1)" ping <r3_ip>
+
+# Cleanup
+sudo kathara lclean
 ```
 
 ---
