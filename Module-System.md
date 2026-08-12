@@ -228,11 +228,11 @@ nodeclass:
 Result:
 ```
 output/
-├── topo.yaml           # From containerlab module
+├── topo.yaml                    # From containerlab module
 ├── r1/
-│   └── frr.conf        # User-defined
+│   └── etc/frr/frr.conf         # User-defined, laid out by its path in the container
 └── r2/
-    └── frr.conf
+    └── etc/frr/frr.conf
 ```
 
 ## Available Modules

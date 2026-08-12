@@ -196,6 +196,14 @@ nodeclass:
       - name: startup
         template:
           - "vtysh -b"  # Load configuration from frr.conf
+
+interfaceclass:
+  - name: default
+    config:
+      # the block frr.conf gathers above, one line per interface
+      - name: ospf_network
+        template:
+          - " network {{ .ip_net }} area 0"
 ```
 
 ## Comparison: Commands vs Config Files

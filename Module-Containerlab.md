@@ -132,9 +132,10 @@ nodeclass:
           - "ip addr add {{ .ip_loopback }}/32 dev lo"
 ```
 
-**Behavior:**
-- If `startup` exists and is non-empty → `exec` section is generated
-- If `startup` is missing or empty → `exec` section is omitted
+**Behavior:** a scenario must define a `startup` template somewhere — containerlab
+reports `node config templates named startup is required` without one. A node
+whose `startup` comes out empty gets no `exec:` section, which is where this
+differs from TiNET: it writes a `node_configs` entry either way.
 
 ## Optional: File Bind Mounts
 
