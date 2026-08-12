@@ -726,6 +726,50 @@ groupclass:
 - `virtual` - Exclude from final output if true
 - `params` - Parameter rules for automatic assignment
 - `values` - Default parameter values
+- `boundary_crossing_connection_class` - A connection class for the links that
+  leave a group of this class. Which links those are follows from the topology,
+  so no edge carries an annotation saying it a second time
+
+### Placing nodes on machines: the `worker` group class
+
+A lab larger than one machine is drawn as one topology, and the machines are
+subgraphs of a group class named `worker` — the one name dot2net reserves for a
+placement unit.
+
+```yaml
+global:
+  output_group_class: worker   # one output directory per machine
+
+groupclass:
+  - name: worker
+    boundary_crossing_connection_class: crosses_host
+```
+
+```
+graph {
+  subgraph host1 { xlabel="worker"; r1; r2; }
+  subgraph host2 { xlabel="worker"; r3; r4; }
+  r2 -- r3;                     # this link leaves a machine
+}
+```
+
+What follows from naming it:
+
+- **containerlab writes one `topo.yaml` per machine**, and TiNET one `spec.yaml`.
+  Each holds the nodes of that machine and the links it can wire itself; a link
+  that leaves a machine appears in neither, since no topology file can make it
+- **A node in two `worker` groups is rejected** — it cannot be in two places
+- **A shared segment reaching across machines is replaced with one bridge per
+  machine**, linked to each other, so the segment costs one link leaving a
+  machine instead of one per member on the far side. Each such link costs a VLAN
+  from a finite pool, which is what makes the difference worth having.
+  `global.aggregate_crossing_links: false` turns it off
+- **Kathara cannot express this at all** and says so: a `lab.conf` describes one
+  machine
+
+The links that leave a machine are yours to make — that is what
+`boundary_crossing_connection_class` is for. `example/ospf_multihost` writes
+them into a file for whoever wires the machines together.
 - Used for logical network organization (DOT subgraphs)
 
 ## Template Description Styles

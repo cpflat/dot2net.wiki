@@ -121,6 +121,27 @@ A module's internal classes are named `_clabNode`, `_katharaInterface` and so
 on. The underscore says the same thing the rule above says: these are not for a
 scenario to name.
 
+## The assert module
+
+`assert` checks that classes the scenario expects to matter really are applied.
+A class that nothing carries produces nothing, and a class label that never
+matched is invisible — a typo in a DOT file looks exactly like a class with
+nothing to say.
+
+```yaml
+module:
+  - assert
+
+nodeclass:
+  - name: router
+    values:
+      assert_used: "true"     # at least one object must carry this class
+```
+
+If no object carries it, dot2net reports it rather than generating a lab with a
+piece silently missing. The mark lives in `values` so that no core vocabulary is
+spent on a checking concern.
+
 ## Combining Modules
 
 Multiple modules can be loaded together. Each module's files are generated simultaneously:

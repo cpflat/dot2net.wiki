@@ -1129,6 +1129,63 @@ interfaceclass:
           - "{{ end }}"
 ```
 
+## ConfigTemplate Field Reference
+
+Every entry under a class's `config:` is a ConfigTemplate. These are its fields.
+
+### What it produces
+
+| Field | Meaning |
+|---|---|
+| `file` | Write the rendered text to this file definition. An entry with `file` produces a file |
+| `name` | Make the rendered text available to other templates as `{{ .self_<name> }}`, and to a parent as `{{ .nodes_<name> }}`, `{{ .interfaces_<name> }}` and so on. An entry with `name` produces a block, not a file |
+
+A name that dot2net owns — `startup`, `teardown` — is a **hook**: a module reads
+it and puts it where its own platform runs such things. See
+[Module System](Module-System#where-a-module-and-a-scenario-meet).
+
+### Where the text comes from
+
+| Field | Meaning |
+|---|---|
+| `template` | The lines themselves |
+| `sourcefile` | A file to read them from. Naming both `template` and `sourcefile` is rejected: write two entries and order them with `blocks:` |
+| `raw` | Hand the source file through as read, without expanding it. For a file that is material rather than a template — one dot2net has nothing to fill in, and that may carry `{{` of its own meant for whoever reads it later |
+| `delimiters` | Replace `{{` and `}}` for this template alone, e.g. `delimiters: ["[[", "]]"]`. For generating a file that is itself a template for another tool: the downstream syntax passes through untouched while dot2net's own values are still filled in |
+
+```yaml
+config:
+  - file: daemons
+    sourcefile: ./daemons
+    raw: true                 # FRR's daemons file, handed through as it is
+  - file: playbook.yml
+    delimiters: ["[[", "]]"]
+    template:
+      - "  host: {{ ansible_host }}"     # left for Ansible
+      - "  name: [[ .name ]]"            # filled in by dot2net
+```
+
+### When it applies
+
+| Field | Meaning |
+|---|---|
+| `node` / `nodes` | Only for interfaces or connections of nodes carrying these classes |
+| `neighbor_node` / `neighbor_nodes` | Only when the neighbour is of these classes |
+| `required_params` | Only when every named parameter exists and is not empty. This is how a section is left out without an `if` in the template |
+| `required_link` | Only for an interface whose connection is an actual link. A shared medium modelled without one produces nothing, which is what keeps a platform from being told to make a link that does not exist |
+| `empty` | Produce an empty file or block rather than nothing when the conditions are not met |
+
+### How it is combined
+
+| Field | Meaning |
+|---|---|
+| `depends` | Names of blocks on the same object that must be rendered first |
+| `blocks.before` / `blocks.after` | Place this block before or after named blocks in the file |
+| `priority` | Order among blocks of the same group. Smaller comes first |
+| `style` / `sort_group` / `group` | See [Template Assembly Approaches](#template-assembly-approaches) |
+| `format` / `formats` | The FormatStyle applied when the block is registered in a namespace |
+| `assembly_format` / `assembly_formats` | The FormatStyle applied when blocks are assembled into a file |
+
 ## Template Variable Reference
 
 ### Node Template Variables
