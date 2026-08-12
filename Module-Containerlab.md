@@ -97,7 +97,9 @@ resolves a relative bind against the directory holding the topology file.
 
 ## Required Parameters
 
-Each non-virtual node must have these parameters defined:
+Each node deployed as a container must have these parameters. A node with
+`deploy: platform` — a bridge, a shared medium the platform provides rather than
+runs — carries neither: nothing is deployed for it.
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
@@ -197,7 +199,7 @@ nodeclass:
 ### input.dot
 
 ```dot
-digraph {
+graph  {
   r1 [class="router"]
   r2 [class="router"]
   r1 -- r2

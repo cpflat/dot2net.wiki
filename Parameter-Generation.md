@@ -415,7 +415,7 @@ vlan 101
 Use `values_` prefix to embed aggregated Value config blocks:
 
 ```yaml
-node_class:
+nodeclass:
   - name: switch
     params: [vlans]
     config:
@@ -473,7 +473,7 @@ param_rule:
         template:
           - "ip route {{ .network }} {{ .gateway }}"
 
-node_class:
+nodeclass:
   - name: router
     params: [static_routes]
     config:

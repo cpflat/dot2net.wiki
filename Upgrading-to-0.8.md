@@ -48,6 +48,16 @@ member on the far side.
 **What to do:** nothing, unless the old shape was wanted:
 `global.aggregate_crossing_links: false`.
 
+## `virtual` on an interface no longer takes its link with it
+
+`virtual: true` used to mean "leave this out of the output" and to reach the
+connection as well, so an interface marked virtual silently removed the link it
+sat on. It now says what it says: the interface is not deployed, and whether a
+link is emitted follows from whether a platform is being told to make one.
+
+**What to do:** a scenario that used `virtual` on an interface to drop a link
+gets the link. If the link should not exist, say so on the connection.
+
 ## Mistakes that used to be quiet are now errors
 
 | What | Why |

@@ -55,12 +55,12 @@ This generates:
 
 Generated files for each router include:
 ```
-r1/frr.conf    # FRR routing daemon configuration
-r1/daemons     # FRR daemon startup configuration
-r1/vtysh.conf  # FRR CLI configuration
+r1/etc/frr/frr.conf    # FRR routing daemon configuration
+r1/etc/frr/daemons     # FRR daemon startup configuration
+r1/etc/frr/vtysh.conf  # FRR CLI configuration
 ```
 
-Sample `r1/frr.conf` content:
+Sample `r1/etc/frr/frr.conf` content:
 ```
 ip forwarding
 !
@@ -373,15 +373,15 @@ dot2net clean --dry-run -c input.yaml input.dot
 
 **Sample output:**
 ```
-Would delete: r1/daemons
-Would delete: r1/frr.conf
-Would delete: r1/vtysh.conf
-Would delete: r2/daemons
-Would delete: r2/frr.conf
-Would delete: r2/vtysh.conf
-Would delete: r3/daemons
-Would delete: r3/frr.conf
-Would delete: r3/vtysh.conf
+Would delete: r1/etc/frr/daemons
+Would delete: r1/etc/frr/frr.conf
+Would delete: r1/etc/frr/vtysh.conf
+Would delete: r2/etc/frr/daemons
+Would delete: r2/etc/frr/frr.conf
+Would delete: r2/etc/frr/vtysh.conf
+Would delete: r3/etc/frr/daemons
+Would delete: r3/etc/frr/frr.conf
+Would delete: r3/etc/frr/vtysh.conf
 Would delete: spec.yaml
 Would delete: topo.yaml
 ```

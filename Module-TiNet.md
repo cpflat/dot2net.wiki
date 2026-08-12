@@ -112,9 +112,7 @@ file:
 
 **Generated mounts:**
 ```yaml
-mounts:
-  - { src: ./r1/etc/frr/frr.conf, dst: /etc/frr/frr.conf }
-  - { src: ./r1/daemons, dst: /etc/frr/daemons }
+mounts: [$PWD/r1/etc/frr/frr.conf:/etc/frr/frr.conf, $PWD/r1/etc/frr/daemons:/etc/frr/daemons]
 ```
 
 ## Complete Example
@@ -162,7 +160,7 @@ nodeclass:
 ### input.dot
 
 ```dot
-digraph {
+graph  {
   r1 [class="router"]
   r2 [class="router"]
   r1 -- r2
@@ -174,25 +172,13 @@ digraph {
 ```yaml
 nodes:
   - name: r1
-    image: quay.io/frrouting/frr:8.5.0
-    interfaces:
-      - { name: eth0, type: direct, args: r2#eth0 }
-    sysctls:
-      - sysctl: net.ipv4.ip_forward=1
-    mounts:
-      - { src: ./r1/etc/frr/frr.conf, dst: /etc/frr/frr.conf }
-      - { src: ./r1/daemons, dst: /etc/frr/daemons }
+    image: quay.io/frrouting/frr:8.5.4
+    interfaces: [{name: eth0, type: direct, args: r2#eth0}]
+    mounts: [$PWD/r1/etc/frr/frr.conf:/etc/frr/frr.conf, $PWD/r1/etc/frr/daemons:/etc/frr/daemons]
   - name: r2
-    image: quay.io/frrouting/frr:8.5.0
-    interfaces:
-      - { name: eth0, type: direct, args: r1#eth0 }
-    sysctls:
-      - sysctl: net.ipv4.ip_forward=1
-    mounts:
-      - { src: ./r2/frr.conf, dst: /etc/frr/frr.conf }
-      - { src: ./r2/daemons, dst: /etc/frr/daemons }
-
-switches: []
+    image: quay.io/frrouting/frr:8.5.4
+    interfaces: [{name: eth0, type: direct, args: r1#eth0}]
+    mounts: [$PWD/r2/etc/frr/frr.conf:/etc/frr/frr.conf, $PWD/r2/etc/frr/daemons:/etc/frr/daemons]
 
 node_configs:
   - name: r1
@@ -228,7 +214,7 @@ sudo tinet down -c spec.yaml | sudo sh -x
 | Complexity | Simpler, lightweight | More features |
 | Node types | Docker containers | Multiple kinds (SR Linux, cEOS, etc.) |
 | Execution | Shell script output | Direct deployment |
-| Interface naming | Configurable | Fixed pattern |
+| Interface naming | dot2net's own, `eth0` by default | the same. Kathara is the one that fixes it |
 
 ## See Also
 

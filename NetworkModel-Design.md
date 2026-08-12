@@ -316,7 +316,7 @@ type LabelOwner interface {
 **Use case**: In BGP configuration, a node needs to list all BGP peer nodes and generate neighbor statements for each:
 
 ```yaml
-node_class:
+nodeclass:
   - name: bgp
     classmembers:
       - node: bgp           # Reference all nodes with "bgp" class

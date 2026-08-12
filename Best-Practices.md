@@ -2,6 +2,16 @@
 
 This page provides recommended practices for creating efficient, maintainable, and scalable dot2net configurations. Focus on overall design principles that span both DOT and YAML configuration.
 
+## Contents
+
+- [Designing the topology](#topology-driven-design-principles) — what belongs in the DOT file and what belongs in classes
+- [Letting dot2net assign the values](#automatic-parameter-management) — addresses, identifiers, and references between objects
+- [Keeping it readable as it grows](#scalability-and-maintainability) — modelling protocols and organising templates
+- [Running a lab on more than one machine](#running-a-lab-on-more-than-one-machine)
+- [Working incrementally](#working-incrementally) — the order to build in, and how to check as you go
+- [Common design patterns](#common-design-patterns)
+- [When something is wrong](#error-prevention-and-troubleshooting)
+
 ## Topology-Driven Design Principles
 
 ### Separation of Concerns
@@ -86,9 +96,27 @@ Connection parameters → SegmentClass coordination
 - Use `priority` to control ordering within groups
 - Leverage `depends` for explicit template dependencies
 
-## Development and Validation Workflow
+## Running a lab on more than one machine
 
-### Incremental Development Approach
+A lab larger than one machine is still drawn once. Mark the machines as
+subgraphs of the `worker` group class and dot2net writes a topology file per
+machine, works out which links leave a machine, and replaces a shared segment
+that reaches across with a bridge on each side.
+
+- **Draw the segment you mean, once.** Splitting it by hand is what
+  `aggregate_crossing_links` does for you, and it costs one link leaving a
+  machine instead of one per member on the far side — each of which costs a VLAN
+  from a finite pool
+- **The links between machines are yours to make.** No topology file can create
+  them; `boundary_crossing_connection_class` is how a scenario gets a list of
+  them to act on
+- **Copy `example/ospf_multihost`** rather than starting from scratch
+
+See [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
+
+## Working incrementally
+
+### The order to build a scenario in
 
 1. **Start with topology**: Define basic network structure in DOT
 2. **Add device types**: Assign NodeClass labels to establish device roles
@@ -96,7 +124,7 @@ Connection parameters → SegmentClass coordination
 4. **Coordinate segments**: Use SegmentClass for network-wide coordination
 5. **Validate frequently**: Check parameter assignment and IP allocation at each stage
 
-### Testing and Debugging
+### Checking as you go
 
 **Parameter verification workflow:**
 ```bash
@@ -113,52 +141,7 @@ dot2net build -c input.yaml input.dot
 dot2net files -v -c input.yaml input.dot
 ```
 
-### Common Design Patterns
-
-**Hub-and-spoke networks:**
-- Use virtual hub nodes for IP address coordination
-- Apply consistent InterfaceClass to spoke connections
-- Leverage SegmentClass for spoke-side VLAN management
-
-**Hierarchical data center:**
-- Separate spine/leaf device roles with NodeClass
-- Use ConnectionClass for uplink/downlink differentiation
-- Apply ParameterRule with `assign: segment` for VLAN consistency
-
-**Multi-protocol environments:**
-- Define separate layers for IPv4, IPv6, MPLS
-- Use `layers` attribute in InterfaceClass for protocol-specific configuration
-- Coordinate parameter assignment across protocols
-
-## Error Prevention and Troubleshooting
-
-### Configuration Consistency
-
-**Avoid conflicting class assignments:**
-- Don't assign contradictory InterfaceClass types to same interface
-- Ensure ParameterRule ranges don't overlap unintentionally
-- Validate ConnectionClass and SegmentClass parameter compatibility
-
-**Parameter scope management:**
-- Use appropriate parameter assignment scope (`object`, `connection`, `segment`)
-- Coordinate parameter rules across different object types
-- Leverage cross-object references for parameter sharing
-
-### Performance Considerations
-
-**Optimize for large networks:**
-- Minimize complex cross-object template references
-- Use appropriate parameter assignment scope to reduce computation
-- Choose efficient template organization (Hierarchical vs Sort) based on dependency complexity
-
-**Template efficiency:**
-- Prefer direct parameter access over multi-hop references
-- Group related configurations for batch processing
-- Use named templates for reusable configuration blocks
-
-## Template Development Workflow
-
-### Incremental Development Process
+### Building a configuration up in steps
 
 **Recommended development sequence for complex template configurations:**
 
@@ -187,7 +170,7 @@ dot2net files -v -c input.yaml input.dot
    - Verify cross-object references work correctly
    - Integrate Hierarchical assembly as final step
 
-### Template Debugging Strategy
+### When a template does not do what you meant
 
 **Systematic approach to resolving template issues:**
 
@@ -231,3 +214,46 @@ Solution: Add parameter to class definition: params: [segment_id]
 - Test with minimal DOT files before expanding topology
 
 Following these best practices ensures that your dot2net configurations are maintainable, scalable, and leverage the full power of the topology-driven configuration approach.
+
+## Common design patterns
+
+**Hub-and-spoke networks:**
+- Use virtual hub nodes for IP address coordination
+- Apply consistent InterfaceClass to spoke connections
+- Leverage SegmentClass for spoke-side VLAN management
+
+**Hierarchical data center:**
+- Separate spine/leaf device roles with NodeClass
+- Use ConnectionClass for uplink/downlink differentiation
+- Apply ParameterRule with `assign: segment` for VLAN consistency
+
+**Multi-protocol environments:**
+- Define separate layers for IPv4, IPv6, MPLS
+- Use `layers` attribute in InterfaceClass for protocol-specific configuration
+- Coordinate parameter assignment across protocols
+
+## Error Prevention and Troubleshooting
+
+### Configuration Consistency
+
+**Avoid conflicting class assignments:**
+- Don't assign contradictory InterfaceClass types to same interface
+- Ensure ParameterRule ranges don't overlap unintentionally
+- Validate ConnectionClass and SegmentClass parameter compatibility
+
+**Parameter scope management:**
+- Use appropriate parameter assignment scope (`object`, `connection`, `segment`)
+- Coordinate parameter rules across different object types
+- Leverage cross-object references for parameter sharing
+
+### Performance Considerations
+
+**Optimize for large networks:**
+- Minimize complex cross-object template references
+- Use appropriate parameter assignment scope to reduce computation
+- Choose efficient template organization (Hierarchical vs Sort) based on dependency complexity
+
+**Template efficiency:**
+- Prefer direct parameter access over multi-hop references
+- Group related configurations for batch processing
+- Use named templates for reusable configuration blocks

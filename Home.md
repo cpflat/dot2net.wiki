@@ -5,6 +5,7 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 ## 📖 Documentation
 
 ### **Getting Started**
+- [Upgrading to 0.8.0](Upgrading-to-0.8) - **What changes for a scenario written for 0.7.x**
 - [Tutorial](Tutorial) - Installation, basic usage, and first steps with dot2net
 - [Basic Concepts](Basic-Concepts) - Topology-driven configuration principles and architecture
 
@@ -17,7 +18,6 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 - [Command Reference](Command-Reference) - Complete CLI reference
 
 ### **Modules**
-- [Upgrading to 0.8.0](Upgrading-to-0.8) - **What changes for a scenario written for 0.7.x**
 - [Module System](Module-System) - How modules integrate with user configurations
 - [Module: Containerlab](Module-Containerlab) - Containerlab topo.yaml generation
 - [Module: TiNET](Module-TiNet) - TiNET spec.yaml generation

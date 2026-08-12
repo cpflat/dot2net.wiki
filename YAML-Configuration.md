@@ -92,7 +92,7 @@ connectionclass:
 # Custom segment naming
 segmentclass:
   - name: network_segment
-    prefix: "net"  # Generates: eth0, eth1, eth2...
+    prefix: "mgmt"  # Generates: mgmt0, mgmt1, mgmt2...
 
 # Custom node naming (when nodeautoname: true)
 nodeclass:
@@ -117,11 +117,11 @@ connectionclass:
 # Segment template using auto-assigned name
 segmentclass:
   - name: network_segment
-    prefix: "net"
+    prefix: "seg"
     config:
       - name: network_entry
         template:
-          - "- name: {{ .name }}"  # Outputs: eth0, eth1, etc.
+          - "- name: {{ .name }}"  # Outputs: seg0, seg1, etc.
 ```
 
 #### Benefits
@@ -343,7 +343,15 @@ mgmt_layer:
   gateway: 10.255.255.1
   interface_name: eth0
 ```
-This creates `eth0` management interface on each node with automatic IP assignment from `10.255.255.0/24` range.
+This creates an `eth0` management interface on each node, addressed from
+`10.255.255.0/24`.
+
+> containerlab keeps `eth0` for its management interface, and since 0.8.0 it is
+> **not attached by default** — see
+> [module_config](#module-configuration). A scenario that turns it back on has
+> to name its data interfaces something other than `eth0`, through an interface
+> class `prefix`; dot2net says so while generating rather than letting
+> containerlab refuse at deploy time.
 
 ### Parameter Rules
 
@@ -452,17 +460,17 @@ param_rule:
 
 | Type | Description | Fields |
 |------|-------------|--------|
-| `range` | Numeric range | `start`, `end` |
-| `sequence` | Formatted sequence | `start`, `end`, `format` |
-| `list` | Explicit value list | `values` (array) |
-| `file` | Values from file | `path` |
+| `range` | Numbers counted off one per object | `start`, `end` |
+| `sequence` | The same, put into a format string — for a name or an identifier built around a number | `start`, `end`, `format` |
+| `list` | Values written out, handed out in order | `values` (array) |
+| `file` | Values read from a file, for a list too long or too external to write in the scenario | `file` |
 
 **Template Reference:**
 
 In class config templates, reference Values using `values_` prefix:
 
 ```yaml
-node_class:
+nodeclass:
   - name: switch
     params: [vlan_ids]    # Reference the param_rule
     config:
@@ -490,7 +498,7 @@ param_rule:
           - "ip route {{ .network }} {{ .gateway }}"
 
 # Reference in node class
-node_class:
+nodeclass:
   - name: router
     params: [static_routes]
     config:
@@ -586,9 +594,10 @@ What "wins" means depends on the field:
 
 | Field | How they combine |
 |---|---|
-| `values`, `params`, `config`, `collect` | **added together**. The classes contribute; a conflict is only when two of the same strength set the same key differently |
-| `deploy`, `prefix`, and other single-valued fields | **the strongest wins**. A class that says nothing makes no claim, so it never conflicts |
-| `use` | attaches the named class. It is not inheritance: the attached class stands beside this one, at the tier it came from |
+| `values`, `params`, `collect` | **added together**. Every class contributes; two of the same strength setting the same key differently is the error above |
+| `deploy`, `prefix`, and other single-valued fields | **the strongest wins**. A class that says nothing makes no claim, so it never conflicts with anything |
+| `config` | **added together, and names must not collide at all.** Two classes defining a config entry of the same name is an error whatever their strength: a template is not a value to be overridden, and a scenario cannot replace a module's. The exception is a [hook name](Module-System#where-a-module-and-a-scenario-meet), where a module's part and the scenario's are merged on purpose |
+| `use` | attaches the named class. It is not inheritance: the attached class stands beside this one, keeping the strength it came with — so a module's class stays weaker than what you write |
 
 ### Class Policy
 
@@ -741,7 +750,7 @@ segmentclass:
 
 **Key attributes:**
 - `layer` - Protocol layer for this segment type
-- `prefix` - Automatic naming prefix (generates names like `eth0`, `eth1`)
+- `prefix` - Automatic naming prefix (generates names like `seg0`, `seg1`)
 - `params` - Parameter rules for automatic value assignment
 - Segments are automatically detected from network topology
 - Segment templates use `{{ .name }}` for self-reference
@@ -814,7 +823,6 @@ What follows from naming it:
 The links that leave a machine are yours to make — that is what
 `boundary_crossing_connection_class` is for. `example/ospf_multihost` writes
 them into a file for whoever wires the machines together.
-- Used for logical network organization (DOT subgraphs)
 
 ## Template Description Styles
 

@@ -66,9 +66,42 @@ nodeclass:
       frr_log_level: debugging
 ```
 
-Collecting it needs an entry script
-(`module_config.<module>.generate_scripts: true`); dot2net says so if one is
-missing. The collected file lands in `collected/<node>/var/log/frr.log`.
+### Where the log ends up
+
+**While the lab runs**, the log is inside the container and nowhere else:
+
+```bash
+sudo ./containerlab.sh exec r1 tail -f /var/log/frr.log
+```
+
+It is not on the host. Mounting it out would mean giving the container a
+writable path into the generated files, and on Kathara it cannot be done at all
+— a mount there is a whole directory, so it would replace `/var/log`.
+
+**When the lab is destroyed**, the entry script copies it out first:
+
+```bash
+sudo ./containerlab.sh destroy
+```
+
+```
+collected/
+├── r1/var/log/frr.log
+├── r2/var/log/frr.log
+└── ...
+```
+
+`collected/<node>/` mirrors the path inside the container, so where a file came
+from is readable from where it landed. The files belong to whoever ran the
+script, not to root. `sudo ./containerlab.sh collect [<dir>]` does the same
+without destroying the lab, and `DOT2NET_COLLECT_DIR` moves the destination —
+which is what lets one topology be run many times, each run keeping its own
+logs.
+
+This needs an entry script (`module_config.<module>.generate_scripts: true`);
+dot2net says so if one is missing. See
+[Command Reference](Command-Reference#entry-point-scripts) and
+[File Output](File-Output#collecting-files-back).
 
 ## Usage Example
 

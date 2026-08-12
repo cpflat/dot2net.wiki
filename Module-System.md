@@ -154,7 +154,7 @@ module:
 
 This generates:
 - `topo.yaml` - Containerlab topology with node definitions
-- `r1/frr.conf`, `r2/frr.conf` - FRR configuration files (user-defined)
+- `r1/etc/frr/frr.conf`, `r2/etc/frr/frr.conf` - FRR configuration files (user-defined)
 
 ### Example: Containerlab + FRR
 
