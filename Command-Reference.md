@@ -310,30 +310,38 @@ dot2net files -c input.yaml input.dot
 
 **Sample output:**
 ```
-r1/daemons
-r1/frr.conf
-r1/vtysh.conf
-r2/daemons
-r2/frr.conf
-r2/vtysh.conf
-r3/daemons
-r3/frr.conf
-r3/vtysh.conf
+r1/etc/frr/daemons
+r1/etc/frr/frr.conf
+r1/etc/frr/vtysh.conf
+r2/etc/frr/daemons
+r2/etc/frr/frr.conf
+r2/etc/frr/vtysh.conf
 spec.yaml
 topo.yaml
 ```
 
 This shows all files that would be created by `dot2net build`:
-- **Node configuration directories**: One per router (r1/, r2/, r3/)
-- **FRR configuration files**: frr.conf, daemons, vtysh.conf for each router
-- **Platform deployment files**: spec.yaml (TiNET), topo.yaml (Containerlab)
+- **Node configuration files**: laid out by the path they take inside the
+  container, so `path: /etc/frr/frr.conf` is written to `r1/etc/frr/frr.conf`
+- **Platform deployment files**: spec.yaml (TiNET), topo.yaml (containerlab),
+  kathara/lab.conf (Kathara)
+
+With `-v` each file that reaches a container is listed with where it goes and
+how it gets there:
+
+```
+r1/etc/frr/frr.conf	/etc/frr/frr.conf	mount
+r1/staging/etc/motd	/etc/motd	copy
+```
+
+The plain listing stays a list of paths, because `dot2net clean` reads it.
 
 #### Options
 
 | Flag | Alias | Default | Description |
 |------|-------|---------|-------------|
 | `--config` | `-c` | `input.yaml` | Specify the configuration YAML file |
-| `--verbose` | `-v` | `false` | Enable verbose output |
+| `--verbose` | `-v` | `false` | List the container path and how each file is provided |
 
 ---
 
@@ -397,6 +405,39 @@ The `--dry-run` option is especially useful for:
 | `--dry-run` | | `false` | Show what would be deleted without actually deleting |
 
 ---
+
+## Entry Point Scripts
+
+With `module_config.<module>.generate_scripts: true`, dot2net writes a script
+beside the lab — `containerlab.sh`, `tinet.sh`, `kathara/kathara.sh` — that
+carries the part which differs between platforms and is easy to get wrong.
+
+```bash
+sudo ./containerlab.sh deploy
+sudo ./containerlab.sh exec r1 vtysh -c "show ip ospf neighbor"
+sudo ./containerlab.sh collect            # copy out what the lab collects
+sudo ./containerlab.sh destroy            # teardown, collect, destroy, clean up
+```
+
+`destroy` takes the lab down in four steps:
+
+1. the lab's `teardown` commands, run inside each node while it is still up
+2. the files the lab collects, copied to `collected/<node>/<path>`
+3. the platform's own destroy
+4. what the lab left on the machine — for containerlab, the bridges
+   `setup-bridges.sh` made
+
+A step that fails is named and the rest still run: a lab left standing because
+something could not be copied is worse than the missing file. The script ends
+non-zero so that whatever called it knows which steps failed.
+
+| Variable | Meaning |
+|---|---|
+| `DOT2NET_COLLECT_DIR` | Where collected files go (default `collected`) |
+| `DOT2NET_LAB_NAME` | Deploy under another lab name, so the same topology can be up more than once at a time (containerlab) |
+
+The scripts are written executable, and each finds its own files, so they can be
+run from anywhere.
 
 ## Common Workflows
 

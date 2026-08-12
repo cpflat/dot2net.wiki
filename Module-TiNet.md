@@ -17,11 +17,11 @@ nodes:
   - name: r1
     image: quay.io/frrouting/frr:8.5.0
     interfaces:
-      - { name: net0, type: direct, args: r2#net0 }
+      - { name: eth0, type: direct, args: r2#eth0 }
     sysctls:
       - sysctl: net.ipv4.ip_forward=1
     mounts:
-      - { src: ./r1/frr.conf, dst: /etc/frr/frr.conf }
+      - { src: ./r1/etc/frr/frr.conf, dst: /etc/frr/frr.conf }
 
 switches: []
 
@@ -95,7 +95,7 @@ file:
 **Generated mounts:**
 ```yaml
 mounts:
-  - { src: ./r1/frr.conf, dst: /etc/frr/frr.conf }
+  - { src: ./r1/etc/frr/frr.conf, dst: /etc/frr/frr.conf }
   - { src: ./r1/daemons, dst: /etc/frr/daemons }
 ```
 
@@ -158,16 +158,16 @@ nodes:
   - name: r1
     image: quay.io/frrouting/frr:8.5.0
     interfaces:
-      - { name: net0, type: direct, args: r2#net0 }
+      - { name: eth0, type: direct, args: r2#eth0 }
     sysctls:
       - sysctl: net.ipv4.ip_forward=1
     mounts:
-      - { src: ./r1/frr.conf, dst: /etc/frr/frr.conf }
+      - { src: ./r1/etc/frr/frr.conf, dst: /etc/frr/frr.conf }
       - { src: ./r1/daemons, dst: /etc/frr/daemons }
   - name: r2
     image: quay.io/frrouting/frr:8.5.0
     interfaces:
-      - { name: net0, type: direct, args: r1#net0 }
+      - { name: eth0, type: direct, args: r1#eth0 }
     sysctls:
       - sysctl: net.ipv4.ip_forward=1
     mounts:

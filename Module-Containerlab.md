@@ -21,11 +21,11 @@ topology:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
       binds:
-        - r1/frr.conf:/etc/frr/frr.conf
+        - r1/etc/frr/frr.conf:/etc/frr/frr.conf
       exec:
         - vtysh -b
   links:
-    - endpoints: [r1:net0, r2:net0]
+    - endpoints: [r1:eth0, r2:eth0]
 ```
 
 ### Generated Sections
@@ -41,6 +41,46 @@ topology:
 - **binds**: Automatically generated from [FileDefinitions](File-Output#file-definition) that have `path` set
 - **exec**: Generated from user-defined `startup` config block
 - **links**: Generated from DOT edge definitions
+
+## No management network by default
+
+Generated nodes carry `network-mode: none`, so a lab has only the links its
+topology describes. containerlab's management network is convenient — `clab
+exec`, the `clab-*` names — but it is also a second path between every pair of
+nodes, and a reachability test that should have failed can pass through it
+without anyone noticing. TiNET runs its nodes with `--net none` and Kathara
+gives them no management network either, so this also brings the three into
+line.
+
+```yaml
+module_config:
+  containerlab:
+    management_network: true   # put it back
+```
+
+Turning it back on means naming the data interfaces something other than
+`eth0`, which containerlab keeps for the management interface. dot2net says so
+while generating rather than letting containerlab refuse at deploy time.
+
+## Bridges the topology names
+
+containerlab refuses to deploy while a bridge its topology names does not exist.
+A scenario that uses a shared medium provided by the platform can pull in a
+ready-made class, and the module writes the script that makes them:
+
+```yaml
+nodeclass:
+  - name: platform_sw
+    deploy: platform
+    use: [clabOvsBridgeSetup]   # or clabLinuxBridgeSetup
+    values:
+      kind: ovs-bridge
+```
+
+This writes `setup-bridges.sh` beside the topology, holding one line per bridge.
+A lab whose bridges are provisioned some other way — Ansible, sudo rules, a
+different OVS database — leaves the `use:` line out and gets no script. The
+entry script deletes them again when the lab is destroyed.
 
 ## Required Parameters
 
@@ -94,7 +134,7 @@ file:
 **Generated binds:**
 ```yaml
 binds:
-  - r1/frr.conf:/etc/frr/frr.conf
+  - r1/etc/frr/frr.conf:/etc/frr/frr.conf
   - r1/daemons:/etc/frr/daemons
 ```
 
@@ -161,7 +201,7 @@ topology:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
       binds:
-        - r1/frr.conf:/etc/frr/frr.conf
+        - r1/etc/frr/frr.conf:/etc/frr/frr.conf
         - r1/daemons:/etc/frr/daemons
       exec:
         - vtysh -b
@@ -174,7 +214,7 @@ topology:
       exec:
         - vtysh -b
   links:
-    - endpoints: [r1:net0, r2:net0]
+    - endpoints: [r1:eth0, r2:eth0]
 ```
 
 ## Running the Lab

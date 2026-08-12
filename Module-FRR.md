@@ -12,17 +12,19 @@ This page describes the FRR module for dot2net.
 
 ## What the FRR Module Provides
 
-Unlike Containerlab and TiNET modules, the FRR module **does not generate output files**. Instead, it provides **FormatStyles** for generating FRR-compatible configuration commands.
+The FRR module generates no output file of its own. It provides a **FormatStyle**
+for writing configuration as vtysh commands, and a **class** that gives a node
+file logging.
 
 ### Provided FormatStyles
 
 | FormatStyle Name | Purpose | Output Format |
 |------------------|---------|---------------|
-| `frrCmd` | vtysh command format | Shell commands for vtysh |
+| `FRRVtyshCLI` | vtysh command format | Shell commands for vtysh |
 
-### frrCmd FormatStyle
+### FRRVtyshCLI FormatStyle
 
-The `frrCmd` FormatStyle formats configuration lines as vtysh commands suitable for shell execution:
+The `FRRVtyshCLI` FormatStyle formats configuration lines as vtysh commands suitable for shell execution:
 
 ```
 vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
@@ -30,9 +32,47 @@ vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
 
 This is useful for the `startup` config block when you want to configure FRR via command line rather than configuration files.
 
+## frrLogFile: writing FRR's log to a file
+
+```yaml
+nodeclass:
+  - name: router
+    use: [frrLogFile]
+```
+
+That is the whole of it. The class makes the log file, gives it to the `frr`
+user, names it to a running FRR, and collects it when the lab is destroyed.
+
+It exists because **FRR cannot make that file itself**: its daemons run as the
+`frr` user and `/var/log` belongs to root, so a log file named in a
+configuration read at boot is one FRR reports it cannot open. Mounting an empty
+file in was the older answer, and it does not survive Kathara, which mounts
+directories and would have to replace `/var/log` wholesale.
+
+The commands run from `startup`, so what is lost is whatever FRR logged before
+they run — a handful of lines about reading its configuration. From then on the
+log is complete.
+
+| Value | Default | Meaning |
+|---|---|---|
+| `frr_log_path` | `/var/log/frr.log` | Where the log is written inside the container |
+| `frr_log_level` | `informational` | How much is written. FRR's own default is `debugging`, which floods a lab's log |
+
+```yaml
+nodeclass:
+  - name: router
+    use: [frrLogFile]
+    values:
+      frr_log_level: debugging
+```
+
+Collecting it needs an entry script
+(`module_config.<module>.generate_scripts: true`); dot2net says so if one is
+missing. The collected file lands in `collected/<node>/var/log/frr.log`.
+
 ## Usage Example
 
-### Using frrCmd in startup
+### Using FRRVtyshCLI in startup
 
 ```yaml
 module:
@@ -47,7 +87,7 @@ nodeclass:
     config:
       # Configure FRR via vtysh commands in startup
       - name: startup
-        format: frrCmd
+        format: FRRVtyshCLI
         template:
           - "conf t"
           - "router ospf"
@@ -106,10 +146,10 @@ nodeclass:
 
 | Approach | Pros | Cons |
 |----------|------|------|
-| **frrCmd (commands)** | Simple, no extra files | Hard to debug, limited complexity |
+| **FRRVtyshCLI (commands)** | Simple, no extra files | Hard to debug, limited complexity |
 | **Config files** | Full FRR syntax, easier debugging | Requires file setup (daemons, vtysh.conf) |
 
-**Recommendation**: Use config files for production scenarios; use frrCmd for simple tests or quick prototypes.
+**Recommendation**: Use config files for production scenarios; use FRRVtyshCLI for simple tests or quick prototypes.
 
 ## Required FRR Files
 
@@ -149,7 +189,7 @@ fabricd=no
 service integrated-vtysh-config
 ```
 
-## Complete Example with frrCmd
+## Complete Example with FRRVtyshCLI
 
 ### input.yaml
 
@@ -178,7 +218,7 @@ nodeclass:
       kind: linux
     config:
       - name: startup
-        format: frrCmd
+        format: FRRVtyshCLI
         template:
           - "conf t"
           - "router ospf"
@@ -190,7 +230,7 @@ interfaceclass:
     policy: [ip]
     config:
       - name: ospf_cmd
-        format: frrCmd
+        format: FRRVtyshCLI
         template:
           - "int {{ .name }}"
           - "ip addr {{ .ip_addr }}/{{ .ip_plen }}"
