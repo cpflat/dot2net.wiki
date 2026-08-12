@@ -19,6 +19,9 @@ global:
   nodeautoname: true  # Enable automatic node renaming
   max_address_count: 65536  # Cap on addresses/prefixes enumerated per pool
   ignore_undefined_class: false  # Skip (true) or error (false) on undefined class labels
+  output_group_class: worker     # One output directory per group of this class
+  aggregate_crossing_links: true # Replace a segment reaching across machines with bridges
+  split_module_output: false     # Put each module's own files in a directory named after it
 ```
 
 **Key attributes:**
@@ -515,8 +518,58 @@ Load external modules. For details on how modules work, see [Module System](Modu
 module:
   - tinet        # TiNET spec.yaml generation
   - containerlab # Containerlab topo.yaml generation
+  - kathara      # Kathara lab.conf generation
   - frr          # FRR configuration helpers
 ```
+
+Settings that belong to one platform rather than to the topology go under
+`module_config`, in a section named after the module. `global:` is for what
+every platform shares; what a module offers is its own, and a section naming a
+module the scenario does not load is rejected, since it does nothing and is
+nearly always a typo.
+
+```yaml
+module_config:
+  containerlab:
+    management_network: false   # default: no management network at all
+    generate_scripts: false     # write containerlab.sh beside the lab
+  kathara:
+    mount_dirs: [/etc/frr]      # directories dot2net supplies entirely
+    generate_scripts: false
+  tinet:
+    generate_scripts: false
+```
+
+| Setting | Meaning |
+|---|---|
+| `containerlab.management_network` | Put containerlab's management network back. It is off by default: a second path between every pair of nodes is one a reachability test can pass through without anyone noticing. Turning it on means naming the data interfaces something other than `eth0`. |
+| `<module>.generate_scripts` | Write an entry point script (`containerlab.sh`, `tinet.sh`, `kathara.sh`) that deploys, destroys, collects and execs. See [Command Reference](Command-Reference#entry-point-scripts). |
+| `kathara.mount_dirs` | Directories inside a device that dot2net supplies entirely. See [Module: Kathara](Module-Kathara). |
+
+### Class Policy
+
+Two class names used to be magic: `all` applied to every object, and `default`
+applied to objects with no class label. `class_policy` says the same thing where
+it can be seen, and frees both names for ordinary use.
+
+```yaml
+class_policy:
+  node:
+    base: [common]       # applies to every node
+    default: [router]    # applies to a node that carries no class label at all
+  interface:
+    default: [ip]
+  group:
+    default: [worker]
+```
+
+- **`base`** classes apply to every object of that type, and sit below anything
+  the object names itself: a class written on the object wins.
+- **`default`** classes stand in for a class the author did not write, so they
+  count as the author's own.
+
+The old names still work, with a warning, and will be removed in a later
+release.
 
 ## Class System
 
@@ -545,12 +598,14 @@ NodeClass defines device types and their basic properties:
 ```yaml
 nodeclass:
   - name: router
-    virtual: false  # true = exclude from final output files
+    use: [frrLogFile]          # pull in another class, module-provided or your own
+    deploy: container          # container (default) | platform | none
     values:
       kind: linux
       image: quay.io/frrouting/frr:8.5.0
     interface_policy: [ip]
     params: [lo]
+    collect: ["/var/log/frr.log"]   # copy out before the lab is destroyed
     config:
       - file: frr.conf
         template:
@@ -559,10 +614,21 @@ nodeclass:
 ```
 
 **Key attributes:**
-- `virtual: true` - Exclude from deployment files (useful for topology modeling)
+- `use` - Attach another class to whatever carries this one. It attaches, rather
+  than overriding: the two classes' fields are combined by the ordinary rules,
+  and a module's value loses to yours. See
+  [Module System](Module-System#where-a-module-and-a-scenario-meet)
+- `deploy` - What the platform puts in place for this node:
+  - `container` (the default) - a container of its own
+  - `platform` - something the platform provides rather than deploys: a bridge
+    on containerlab, a `switches:` entry on TiNET, a collision domain on Kathara
+  - `none` - nothing. The node shapes the topology and is not deployed
+  - `virtual: true` is the older spelling of `deploy: none` and still works
 - `values` - Default parameter values
 - `interface_policy` - IP assignment policies for interfaces
 - `params` - Parameter rules for automatic assignment
+- `collect` - Files to copy out of the node before the lab is destroyed. Each is
+  a template. See [File Output](File-Output#collecting-files-back)
 - `config` - Configuration template blocks
 
 ### InterfaceClass Definition
