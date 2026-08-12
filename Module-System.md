@@ -2,14 +2,32 @@
 
 This page explains how to use modules in dot2net.
 
-## Overview
+## What a module is for
 
-Modules extend dot2net with platform-specific functionality. Loading a module adds:
+A scenario says what the network is. A module turns that into something a
+particular tool can act on. Which module you load depends on what you want done
+for you, and the modules are not all the same kind of thing:
 
-- **File definitions** - Platform-specific output files (e.g., topo.yaml, spec.yaml)
-- **FormatStyles** - Pre-defined formatting rules for specific config formats
-- **Internal classes** - Network/node/interface classes for platform integration
-- **Requirements** - Expected config blocks or parameters from user configuration
+- **Platform modules — `containerlab`, `tinet`, `kathara`.** They write the file
+  their platform reads, so a lab can be deployed by running a command instead of
+  by writing a topology by hand: `topo.yaml`, `spec.yaml`, `kathara/lab.conf`,
+  along with the mounts, the links and the commands each of them expresses in
+  its own way. **This is where the automation is**: the same scenario becomes a
+  lab on any of the three.
+- **Software modules — `frr`.** They help write the configuration of the
+  software running *inside* the nodes: a format that turns a block of
+  configuration into vtysh commands, a class that gives a node file logging.
+  They know nothing about how the lab is deployed.
+- **Checking modules — `assert`.** They verify what the scenario expects of
+  itself, such as a class that must apply to something.
+- **`builtin`** is always loaded and supplies the default formats.
+
+Loading a module adds some or all of:
+
+- **File definitions** - files the module writes (`topo.yaml`, `spec.yaml`, ...)
+- **FormatStyles** - ready-made formatting rules
+- **Classes** - some for its own use, some for a scenario to `use:`
+- **Requirements** - what it needs from the scenario, reported when missing
 
 ## Loading Modules
 
@@ -148,21 +166,6 @@ directly, so everything after `&&` becomes an argument and the command still
 exits 0; TiNET's output is piped to a shell on the **host**, so the part after
 `&&` runs there instead of in the container. Write one command per line.
 
-## What a module can implement
-
-A module must supply `UpdateConfig`, where it registers what it adds to the
-configuration — file definitions, classes, format styles, parameter rules. The
-rest are optional, and a module implements only the ones it needs. Each runs at
-a fixed point while the model is built, which is what decides what it can see.
-
-| Interface | When it runs | What it is for |
-|---|---|---|
-| `UpdateConfig` (required) | before the model exists, with the scenario's configuration already loaded | register the module's own files, classes and formats. A module can read the scenario here — which is how the containerlab module knows whether to write one topology file or one per machine |
-| `ObjectClassifier` | after the topology is built, before class labels are resolved | attach the module's classes to the objects that need them, and reshape the topology if it must. A label attached later would never become a class |
-| `ParameterProvider` | after objects are named, before addresses and `param_rule` are assigned | supply parameters that depend on the model — the endpoint names containerlab needs, the collision domain each Kathara interface sits on |
-| `RequirementChecker` | after the model is complete, before files are generated | report what the platform cannot express, in the scenario's own words: a device name Kathara rejects, a directory it was not told it owns |
-| `ParameterGenerator` | while `param_rule`s of `attach` mode are evaluated | produce the value sets behind a rule the module registered, such as the bind mounts of a node |
-
 ## The assert module
 
 `assert` checks that classes the scenario expects to matter really are applied.
@@ -244,6 +247,11 @@ output/
 | kathara | Kathara `lab.conf` generation | [Module: Kathara](Module-Kathara) |
 | frr | FRR FormatStyle and file logging | [Module: FRR](Module-FRR) |
 | assert | Checks that classes the scenario expects really are applied | [Module System](Module-System#the-assert-module) |
+
+## Writing a module
+
+The interfaces a module implements, and when each one runs, are on
+[Module Development](Module-Development).
 
 ## See Also
 

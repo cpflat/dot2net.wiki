@@ -198,20 +198,28 @@ node_configs:
 
 ## Running the Lab
 
-After generating files with dot2net:
+With `module_config.tinet.generate_scripts: true`:
 
 ```bash
-# Generate configuration files
 dot2net build -c input.yaml input.dot
 
-# Deploy the lab
-sudo tinet up -c spec.yaml | sudo sh -x
+sudo ./tinet.sh deploy      # up and conf, piped correctly
+sudo ./tinet.sh exec r1 ip addr
+sudo ./tinet.sh destroy     # teardown, collect, then down
+```
 
-# Execute commands on nodes
-sudo tinet conf -c spec.yaml | sudo sh -x
+This is the recommended way here more than anywhere else: TiNET brings a lab up
+in two steps, its output is a shell script meant to be piped, and it prints one
+line that is not a command when an interface attaches to a switch — which the
+pipe has to drop or the shell stops there. The script does all of that. See
+[Command Reference](Command-Reference#entry-point-scripts).
 
-# Destroy the lab
-sudo tinet down -c spec.yaml | sudo sh -x
+By hand, the same thing is:
+
+```bash
+tinet up -c spec.yaml   | grep -v '<->' | sudo sh
+tinet conf -c spec.yaml | grep -v '<->' | sudo sh
+tinet down -c spec.yaml | grep -v '<->' | sudo sh
 ```
 
 ## Comparison with Containerlab

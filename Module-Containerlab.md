@@ -245,17 +245,34 @@ topology:
 
 ## Running the Lab
 
-After generating files with dot2net:
+```yaml
+module_config:
+  containerlab:
+    generate_scripts: true
+```
+
+writes `containerlab.sh` beside the topology, and that is the recommended way to
+run the lab:
 
 ```bash
-# Generate configuration files
 dot2net build -c input.yaml input.dot
 
-# Deploy the lab
-sudo containerlab deploy -t topo.yaml
+sudo ./containerlab.sh deploy
+sudo ./containerlab.sh exec r1 vtysh -c "show ip ospf neighbor"
+sudo ./containerlab.sh destroy
+```
 
-# Destroy the lab
-sudo containerlab destroy -t topo.yaml
+The script is not a convenience wrapper. `destroy` runs the lab's `teardown`
+commands, copies out the files it collects, destroys the lab and deletes the
+bridges it made — in that order, reporting any step that failed. None of that
+happens if containerlab is called directly. See
+[Command Reference](Command-Reference#entry-point-scripts).
+
+Without the script, the generated files are still an ordinary containerlab lab:
+
+```bash
+sudo containerlab deploy -t topo.yaml
+sudo containerlab destroy -t topo.yaml --cleanup
 ```
 
 ## See Also

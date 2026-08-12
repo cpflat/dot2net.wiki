@@ -99,18 +99,25 @@ module_config:
 
 ## Running the Lab
 
+With `module_config.kathara.generate_scripts: true`:
+
 ```bash
 dot2net build -c input.yaml input.dot
-cd kathara && sudo kathara lstart --noterminals
-```
 
-Or through the generated script, which knows where its files are and how to
-reach a device — `kathara exec` cannot pass a command containing `-c`:
-
-```bash
 sudo ./kathara/kathara.sh deploy
 sudo ./kathara/kathara.sh exec r1 vtysh -c "show ip ospf neighbor"
 sudo ./kathara/kathara.sh destroy      # teardown, collect, then lclean
+```
+
+The script knows where its files are and how to reach a device, which matters
+here: Kathara reads its files from the directory it runs in, and `kathara exec`
+cannot pass a command containing `-c`. See
+[Command Reference](Command-Reference#entry-point-scripts).
+
+By hand:
+
+```bash
+cd kathara && sudo kathara lstart --noterminals
 ```
 
 ## See Also

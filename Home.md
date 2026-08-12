@@ -32,6 +32,7 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 - [Architecture Overview](Architecture-Overview) - Packages, the path from DOT to generated files, and the module system's place in it
 - [NetworkModel Design](NetworkModel-Design) - The objects the model is built from, and the interfaces they implement
 - [FormatStyle Design](FormatStyle-Design) - The two-phase formatting that keeps control syntax out of templates
+- [Module Development](Module-Development) - Writing a module: the interfaces, when each runs, and what a module may say to a scenario
 - [Development Guide](Development-Guide) - Building, testing, releasing, and how to contribute
 
 ## 🤝 Community
