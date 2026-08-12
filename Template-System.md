@@ -367,6 +367,49 @@ interface {{ .name }}
 ```
 
 
+## Writing a literal `{{ }}`
+
+A generated file is sometimes itself a template for another tool — TENTOU's
+`infra.yml` holds `{{ip.r1.eth0}}`, and Ansible and Helm use the same marks. The
+braces then have to survive dot2net untouched.
+
+What happens if you just write them:
+
+| What you write | What happens |
+|---|---|
+| `{{ip.r1.eth0}}` | **An error while the config is read** (`function "ip" not defined`). You find out |
+| `{{ .name }}`, meant literally | **Filled in without a word** — it becomes `r1`. No error, no warning |
+| the same in a `sourcefile:` | **Also filled in.** Reading from a file is not a way past this |
+
+The second row is the dangerous one: the file is generated, looks right, and
+carries a value dot2net chose where the downstream tool was meant to choose one.
+
+Two ways to write it out:
+
+```yaml
+- '{{ printf "{{ip.%s.eth0}}" .name }}'      # easier to read
+- '{{"{{"}}ip.{{ .name }}.eth0{{"}}"}}'      # the plain form
+```
+
+Or take the marks away from dot2net for that file entirely:
+
+```yaml
+config:
+  - file: infra.yml
+    delimiters: ["[[", "]]"]     # dot2net reads [[ ]], and {{ }} passes through
+    template:
+      - "bindip: '{{ip.r1.eth0}}'"
+      - "name: [[ .name ]]"
+```
+
+And for a file dot2net has nothing to fill in at all, `raw: true` hands the
+source file through as it is. See
+[ConfigTemplate Field Reference](#configtemplate-field-reference).
+
+> This is a sharp edge, not a feature: whether a literal `{{ }}` survives
+> depends on the author noticing. `delimiters` and `raw` exist because escaping
+> by hand is easy to get wrong.
+
 ## Referential Objects: Neighbors and Members
 
 ### Dynamic Object Generation

@@ -9,6 +9,7 @@ This page provides recommended practices for creating efficient, maintainable, a
 - [Keeping it readable as it grows](#scalability-and-maintainability) — modelling protocols and organising templates
 - [Running a lab on more than one machine](#running-a-lab-on-more-than-one-machine)
 - [Working incrementally](#working-incrementally) — the order to build in, and how to check as you go
+- [Generating a file that is itself a template](#generating-a-file-that-is-itself-a-template)
 - [Common design patterns](#common-design-patterns)
 - [When something is wrong](#error-prevention-and-troubleshooting)
 
@@ -213,7 +214,28 @@ Solution: Add parameter to class definition: params: [segment_id]
 - `dot2net build -v` - Enable verbose output for detailed processing information
 - Test with minimal DOT files before expanding topology
 
-Following these best practices ensures that your dot2net configurations are maintainable, scalable, and leverage the full power of the topology-driven configuration approach.
+
+## Generating a file that is itself a template
+
+Sometimes what dot2net writes is read by another tool that has its own `{{ }}` —
+TENTOU's `infra.yml`, an Ansible playbook, a Helm chart. Two sets of braces then
+share one file.
+
+1. **Check whether the downstream tool uses `{{ }}` before you start.** If it
+   does, the notations collide, and the collision is quiet: a literal
+   `{{ .name }}` is filled in by dot2net without a word. See
+   [Writing a literal `{{ }}`](Template-System#writing-a-literal--)
+2. **Decide which side fills in each value, and do not let both.** The values
+   inside the downstream template belong to the downstream tool at run time.
+   dot2net cannot know a machine's NIC name, for instance — so let the other
+   tool find it, and do not generate a guess
+3. **Keep the two kinds of value apart.** A line that mixes something dot2net
+   fills in with something passed through is hard to read; if they must share a
+   line, put the passing-through part in one action:
+   `{{ printf "{{ip.%s.eth0}}" .name }}`
+4. **If the file needs nothing from dot2net, do not template it.** `raw: true`
+   hands a source file through as it is — the bundled examples use it for FRR's
+   `daemons` and `vtysh.conf`
 
 ## Common design patterns
 
@@ -257,3 +279,5 @@ Following these best practices ensures that your dot2net configurations are main
 - Prefer direct parameter access over multi-hop references
 - Group related configurations for batch processing
 - Use named templates for reusable configuration blocks
+
+Following these best practices ensures that your dot2net configurations are maintainable, scalable, and leverage the full power of the topology-driven configuration approach.

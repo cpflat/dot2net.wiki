@@ -139,6 +139,7 @@ scenario can ask for.
 | **Interface names** | dot2net's own | dot2net's own | **`ethN` only**, derived from the index in `lab.conf` |
 | **A shared medium** | a bridge node | a `switches:` entry | a collision domain, which has no line of its own |
 | **More than one machine** | one topology file per machine | one spec file per machine | **cannot be expressed** |
+| **A place to describe tests** | none | a `test:` section in `spec.yaml`, which dot2net does not write yet | `ltest` was removed in 3.8.0, replaced by the separate kathara-lab-checker |
 
 The one that catches people is the shell. A startup command with `&&` in it
 works on Kathara, whose startup file is a shell script, and goes wrong on the
