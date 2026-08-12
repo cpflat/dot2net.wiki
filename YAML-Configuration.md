@@ -556,7 +556,7 @@ that means depends on what carries it, and each is decided on its own:
 
 | On a | What it means |
 |---|---|
-| **node class** | Nothing is deployed for the node. It still holds parameters and still connects things, which is what makes it useful for shaping addresses. `deploy: none` is the fuller spelling |
+| **node class** | Nothing is deployed for the node — and no link to it is either, since there is nothing to connect. It still holds parameters and still shapes the topology, which is what makes it useful for laying out addresses. `deploy: none` is the fuller spelling |
 | **interface class** | The interface is not written into the platform's file. **It does not remove the link it sits on** — whether a link is emitted follows from the connection, not from this |
 | **connection class** | The connection is not written as a link. This is what a shared medium modelled without a real link uses |
 
@@ -604,7 +604,7 @@ class_policy:
 
 nodeclass:
   - name: common
-    values: {image: quay.io/frrouting/frr:8.5.0}   # weaker
+    values: {image: quay.io/frrouting/frr:8.5.4}   # weaker
   - name: edge
     values: {image: quay.io/frrouting/frr:9.0.0}   # written on the node: wins
 ```
@@ -674,7 +674,7 @@ nodeclass:
     deploy: container          # container (default) | platform | none
     values:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
     interface_policy: [ip]
     params: [lo]
     collect: ["/var/log/frr.log"]   # copy out before the lab is destroyed
@@ -782,7 +782,7 @@ GroupClass defines logical groupings (subnets, ASes, clusters):
 ```yaml
 groupclass:
   - name: backbone_area
-    virtual: false  # true = exclude from final output files
+    virtual: false  # a group that shapes parameters without being deployed
     params: [ospf_area_id]  # Parameter rules for automatic assignment
     values:
       area_type: "backbone"
@@ -1179,7 +1179,7 @@ nodeclass:
   - name: router
     values:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
     params: [lo]
 
 connectionclass:

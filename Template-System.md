@@ -126,14 +126,14 @@ nodeclass:
   - name: router
     values:
       kind: linux
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       mgmt_ip: dhcp
 ```
 
 **Resulting parameters:**
 ```
 {{ .kind }}          // "linux"
-{{ .image }}         // "quay.io/frrouting/frr:8.5.0"
+{{ .image }}         // "quay.io/frrouting/frr:8.5.4"
 {{ .mgmt_ip }}       // "dhcp"
 ```
 
@@ -196,7 +196,7 @@ param_rule:
 {{ .name }}          // Auto: Node name (e.g., "r1")
 {{ .ip_loopback }}   // IP: Loopback address (e.g., "10.255.0.1")
 {{ .kind }}          // YAML: Container type (e.g., "linux")
-{{ .image }}         // YAML: Container image (e.g., "quay.io/frrouting/frr:8.5.0")
+{{ .image }}         // YAML: Container image (e.g., "quay.io/frrouting/frr:8.5.4")
 {{ .group_as }}      // YAML: AS number from group (e.g., "65001")
 ```
 
@@ -266,7 +266,7 @@ ip_plen: 24            // IP: Prefix length
 ```
 # From parent node (node_ prefix)
 node_name: r1          // Parent node name
-node_image: quay.io/frrouting/frr:8.5.0  // Parent node image
+node_image: quay.io/frrouting/frr:8.5.4  // Parent node image
 node_group_as: 65001   // Parent node's group AS
 
 # From connection (conn_ prefix)
@@ -311,7 +311,7 @@ interface:r1.eth0
   # From parent node (node_ prefix)
   node_name: r1
   node_kind: linux
-  node_image: quay.io/frrouting/frr:8.5.0
+  node_image: quay.io/frrouting/frr:8.5.4
   node_group_as: 65001
 
   # From opposite interface (opp_ prefix)
@@ -1236,7 +1236,7 @@ config:
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `{{ .name }}` | Node name | `r1` |
-| `{{ .image }}` | Container image | `quay.io/frrouting/frr:8.5.0` |
+| `{{ .image }}` | Container image | `quay.io/frrouting/frr:8.5.4` |
 | `{{ .kind }}` | Node type | `linux` |
 | `{{ .ip_loopback }}` | Loopback IP | `10.255.0.1` |
 | `{{ .group_<param> }}` | Group parameter | `{{ .group_as }}` |

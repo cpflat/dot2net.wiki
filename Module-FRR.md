@@ -107,6 +107,10 @@ dot2net says so if one is missing. See
 
 ### Using FRRVtyshCLI in startup
 
+The format turns a block of configuration lines into **one** vtysh invocation,
+so it goes on the block, not on `startup` itself: `startup` gathers the blocks
+and each of them becomes a command.
+
 ```yaml
 module:
   - containerlab
@@ -114,25 +118,45 @@ module:
 
 nodeclass:
   - name: router
+    interface_policy: [p2p]
+    params: [lo]
     values:
       image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
-      # Configure FRR via vtysh commands in startup
-      - name: startup
+      - name: startup           # unformatted: it collects the blocks below
+        depends: [rtr_cmd]
+        blocks:
+          after: ["self_rtr_cmd", "interfaces_ospf_cmd"]
+      - name: rtr_cmd           # what the node itself has to say
         format: FRRVtyshCLI
         template:
           - "router ospf"
           - "router-id {{ .ip_loopback }}"
+
+interfaceclass:
+  - name: default
+    config:
+      - name: ospf_cmd          # and what each of its interfaces has to say
+        format: FRRVtyshCLI
+        template:
+          - "int {{ .name }}"
+          - "ip addr {{ .ip_addr }}/{{ .ip_plen }}"
+          - "router ospf"
           - "network {{ .ip_net }} area 0"
 ```
+
+Note where the parameters come from: `ip_loopback` belongs to the node (hence
+`params: [lo]`), while `ip_addr` and `ip_net` belong to an interface — a node
+template cannot reach them, which is why the interface has a block of its own.
 
 ### Generated Output
 
 In topo.yaml `exec` section:
 ```yaml
 exec:
-  - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1" -c "network 10.0.0.0/24 area 0"
+- vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
+- vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.1/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
 ```
 
 ## Alternative: Configuration File Approach
@@ -223,6 +247,8 @@ service integrated-vtysh-config
 
 ## Complete Example with FRRVtyshCLI
 
+This one builds as it stands.
+
 ### input.yaml
 
 ```yaml
@@ -230,6 +256,10 @@ name: ospf_simple
 module:
   - containerlab
   - frr
+
+class_policy:
+  interface:
+    default: [default]
 
 layer:
   - name: ip
@@ -244,21 +274,26 @@ layer:
 
 nodeclass:
   - name: router
-    policy: [lo]
+    interface_policy: [p2p]
+    params: [lo]
     values:
       image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
+      # startup itself is unformatted: it gathers the blocks below, each of
+      # which turns into one vtysh invocation
       - name: startup
+        depends: [rtr_cmd]
+        blocks:
+          after: ["self_rtr_cmd", "interfaces_ospf_cmd"]
+      - name: rtr_cmd
         format: FRRVtyshCLI
         template:
           - "router ospf"
           - "router-id {{ .ip_loopback }}"
-          - "{{ .interfaces_ospf_cmd }}"
 
 interfaceclass:
   - name: default
-    policy: [ip]
     config:
       - name: ospf_cmd
         format: FRRVtyshCLI
@@ -267,6 +302,16 @@ interfaceclass:
           - "ip addr {{ .ip_addr }}/{{ .ip_plen }}"
           - "router ospf"
           - "network {{ .ip_net }} area 0"
+```
+
+### input.dot
+
+```dot
+graph {
+  r1 [class="router"]
+  r2 [class="router"]
+  r1 -- r2
+}
 ```
 
 ### Generated topo.yaml
@@ -280,19 +325,19 @@ topology:
       image: quay.io/frrouting/frr:8.5.4
       network-mode: none
       exec:
-        - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.1/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
-        - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
+      - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.1"
+      - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.1/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
     r2:
       kind: linux
       image: quay.io/frrouting/frr:8.5.4
       network-mode: none
       exec:
-        - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.2/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
-        - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.2"
-  links:
-    - endpoints: [r1:eth0, r2:eth0]
-```
+      - vtysh -c "conf t" -c "router ospf" -c "router-id 10.255.0.2"
+      - vtysh -c "conf t" -c "int eth0" -c "ip addr 10.0.0.2/30" -c "router ospf" -c "network 10.0.0.0/30 area 0"
 
+  links:
+  - endpoints: [r1:eth0, r2:eth0]
+```
 ## See Also
 
 - [Module System](Module-System) - How modules work

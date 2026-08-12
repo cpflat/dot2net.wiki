@@ -103,7 +103,7 @@ Each node deployed as a container must have both. A node with `deploy: platform`
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| `image` | Container image | `quay.io/frrouting/frr:8.5.0` |
+| `image` | Container image | `quay.io/frrouting/frr:8.5.4` |
 | `kind` | Containerlab node kind | `linux`, `srl`, `ceos` |
 
 Define these in your NodeClass:

@@ -212,11 +212,10 @@ file:
 nodeclass:
   - name: router
     values:
-      image: quay.io/frrouting/frr:8.5.0
+      image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
-      - file: frr.conf
-        format: FRRVtyshCLI        # From frr module
+      - file: frr.conf        # From frr module
         template:
           - "hostname {{ .name }}"
           - "!"
@@ -231,7 +230,7 @@ Result:
 output/
 ├── topo.yaml           # From containerlab module
 ├── r1/
-│   └── frr.conf        # User-defined, formatted with FRRVtyshCLI
+│   └── frr.conf        # User-defined
 └── r2/
     └── frr.conf
 ```

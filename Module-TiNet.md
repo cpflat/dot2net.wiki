@@ -96,9 +96,9 @@ nodeclass:
           - "ip addr add {{ .ip_loopback }}/32 dev lo"
 ```
 
-**Behavior:**
-- If `startup` exists and is non-empty → `node_configs` entry is generated
-- If `startup` is missing or empty → no `node_configs` entry for that node
+**Behavior:** every node gets a `node_configs` entry. A node with no startup
+commands gets one with an empty `cmds:`, which TiNET accepts. (containerlab
+differs here: its `exec:` section is left out when there is nothing to run.)
 
 ## Optional: File Mounts
 
