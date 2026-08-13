@@ -437,7 +437,11 @@ non-zero so that whatever called it knows which steps failed.
 | `DOT2NET_LAB_NAME` | Deploy under another lab name, so the same topology can be up more than once at a time (containerlab) |
 
 The scripts are written executable, and each finds its own files, so they can be
-run from anywhere.
+run from anywhere. What a lab tears down and collects is declared in the
+topology — see [File Output](File-Output#collecting-files-back) — and each
+module's page says what its own script does:
+[containerlab](Module-Containerlab), [TiNET](Module-TiNet),
+[Kathara](Module-Kathara).
 
 ## Common Workflows
 
@@ -481,3 +485,10 @@ dot2net visual input.dot | dot -Tpdf > debug_layout.pdf
 - Use `--verbose` flag for detailed output when troubleshooting
 - The `--dry-run` option for `clean` command is useful for safely previewing deletions
 - Default configuration file name is `input.yaml` to match project conventions
+
+## See Also
+
+- [Tutorial](Tutorial) - These commands in the order you first meet them
+- [DOT File Syntax](DOT-File-Syntax) / [YAML Configuration](YAML-Configuration) - What the two input files hold
+- [File Output](File-Output) - Where `build` writes each file, and how it reaches a container
+- [Module System](Module-System) - `module_config`, and what each platform's module adds

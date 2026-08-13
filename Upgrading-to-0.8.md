@@ -11,7 +11,9 @@ A file declared with `path: /etc/frr/frr.conf` is written to
 path they take inside the container.
 
 **What to do:** nothing in the topology. Anything reading generated files by
-path — a script, another tool — has to follow. See
+path has to follow — a script of your own, or a downstream tool such as
+[netroub](https://github.com/cpflat/netroub), which reads a lab's generated
+files to replay failures on it. See
 [File Output](File-Output#reaching-the-container-path-and-provide).
 
 ## Interfaces are named eth0, eth1, ...

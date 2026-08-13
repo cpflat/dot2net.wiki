@@ -17,7 +17,7 @@ The pair you write, taken together, is what this documentation calls a
 - [Basic Concepts](Basic-Concepts) - Topology-driven configuration principles and architecture
 
 ### **Core Specification**
-- [DOT File Syntax](DOT-File-Syntax) - Network topology definition using DOT language
+- [DOT File Syntax](DOT-File-Syntax) - The network structure (the graph), written in DOT language
 - [YAML Configuration](YAML-Configuration) - Configuration templates and class system
 - [Template System](Template-System) - Template syntax and variables, how blocks are assembled, and the fields of a config entry
 - [Parameter Generation](Parameter-Generation) - IP assignment, param_rule, and Value class

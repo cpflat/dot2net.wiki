@@ -359,7 +359,7 @@ type FileGenerator interface {
 ```
 
 **Implementers**:
-- **NetworkModel**: Returns network-level files (from NetworkClass templates, e.g., topology files)
+- **NetworkModel**: Returns network-level files (from NetworkClass templates, e.g., a platform's `topo.yaml` or `spec.yaml`)
 - **Node**: Returns per-node files (from NodeClass templates based on the node's class labels)
 
 **Use case**: Modules (e.g., containerlab) use this to determine which files to mount for each node, avoiding mounting files that a node doesn't actually generate.

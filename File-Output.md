@@ -43,7 +43,7 @@ file:
 | `path` | Where the file belongs inside the container — and, from that, where it is written in the output: `/etc/frr/frr.conf` becomes `r1/etc/frr/frr.conf`. A file with no `path` is generated and left in the output; it never reaches a container | "" |
 | `provide` | How it gets there. `mount` shows the container the generated file itself, before the container starts; `copy` gives the container a copy of its own, once it is up. [Which to use, and why it matters](#provide-mount-or-copy) | `mount` |
 | `scope` | What one file is generated for: the whole lab (`network`), each group (`group`), or each node (`node`). [What each is for](#scope-what-a-file-is-generated-for) | `node` |
-| `output` | Where it is placed, when that is not where its scope would put it. `root` puts a per-node file at the top level — how a platform that wants `r1.startup` beside its topology file gets it | Inferred from scope |
+| `output` | Where it is placed, when that is not where its scope would put it. `root` puts a per-node file at the lab root instead of under the node's own directory — how Kathara's `r1.startup`, which has to sit beside `lab.conf`, gets there | Inferred from scope |
 | `name_prefix` | Build the filename from the object's own name instead of from `name`: `name_suffix: .startup` writes `r1.startup`, `r2.startup` | "" |
 | `name_suffix` | See `name_prefix` | "" |
 | `executable` | Write the file with the executable bit set. For a script that is meant to be run | `false` |

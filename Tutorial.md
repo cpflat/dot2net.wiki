@@ -4,7 +4,11 @@ This tutorial will guide you through installing dot2net and creating your first 
 
 ## What is dot2net?
 
-**dot2net** implements **Topology-driven Configuration**, a revolutionary approach that separates network topology from generalized configuration settings. Instead of manually editing multiple device configurations when adding a single router, dot2net generates all required configuration files from a simple topology graph (DOT) and reusable configuration templates (YAML).
+**dot2net** implements **Topology-driven Configuration**, an approach that separates the network's structure from its generalized configuration settings. Instead of manually editing multiple device configurations when adding a single router, dot2net generates all required configuration files from a simple graph (DOT) and reusable configuration templates (YAML).
+
+> The two files, taken together, are what this documentation calls a
+> **topology**. [Basic Concepts](Basic-Concepts) says why, and what is called
+> what when only one half is meant.
 
 ## How dot2net Works
 

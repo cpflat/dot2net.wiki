@@ -77,7 +77,7 @@ When you intentionally change output behavior, update the expected values:
 ./tool/generate_expected.sh
 
 # Update a specific topology
-./tool/generate_expected.sh scenario_name
+./tool/generate_expected.sh topology_name
 ```
 
 ## GitHub Actions (CI/CD)

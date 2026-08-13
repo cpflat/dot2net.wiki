@@ -79,7 +79,8 @@ nodeclass:
       kind: ovs-bridge
 ```
 
-This writes `setup-bridges.sh` beside the topology, holding one line per bridge.
+This writes `setup-bridges.sh` beside the generated `topo.yaml`, holding one
+line per bridge.
 A lab whose bridges are provisioned some other way — Ansible, sudo rules, a
 different OVS database — leaves the `use:` line out and gets no script. The
 entry script deletes them again when the lab is destroyed.
@@ -255,7 +256,7 @@ sudo containerlab destroy -t topo.yaml --cleanup
 ### With an entry script
 
 `module_config.containerlab.generate_scripts: true` (off by default) writes
-`containerlab.sh` beside the topology:
+`containerlab.sh` beside the generated `topo.yaml`:
 
 ```bash
 sudo ./containerlab.sh deploy

@@ -230,7 +230,9 @@ DOT class labels correspond to YAML class definitions. Here's the complete mappi
 | **Group** | `label="datacenter"` or `xlabel="datacenter"` (in subgraph) | `groupclass: - name: datacenter` | Group/cluster configuration |
 | **Segment** | `label="segment#vlan_seg"` | `segmentclass: - name: vlan_seg` | Network segment configuration |
 
-Each class label in your DOT file must have a corresponding class definition in your YAML configuration file.
+Each class label in your DOT file must have a corresponding class definition in
+your YAML configuration file — what those definitions can say is
+[the class system](YAML-Configuration#class-system).
 
 **`xlabel` works on edges and subgraphs too**, not only on nodes. Graphviz draws
 `label` on an edge as text along it and on a subgraph as a caption, so a file
@@ -243,7 +245,7 @@ class that does not exist.
 
 ### Placing nodes on machines
 
-A lab larger than one machine is drawn as one topology, with each machine as a
+A lab larger than one machine is drawn as one graph, with each machine as a
 subgraph of the `worker` class — the one class name dot2net reserves:
 
 ```dot
@@ -257,8 +259,8 @@ graph {
 ```
 
 dot2net works out which links leave a machine from the drawing, so no edge
-carries an annotation saying it a second time. What follows — a topology file
-per machine, the bridges that replace a segment reaching across — is described
+carries an annotation saying it a second time. What follows — one deployment
+file per machine, the bridges that replace a segment reaching across — is described
 in [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
 
 ### Node Class Labels

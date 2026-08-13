@@ -350,7 +350,9 @@ This creates an `eth0` management interface on each node, addressed from
 
 ### Parameter Rules
 
-Define automatic parameter assignment:
+Define automatic parameter assignment. The fields are summarised here; what each
+mode does, and how a rule interacts with the addresses dot2net assigns on its
+own, is [Parameter Generation](Parameter-Generation#user-defined-parameters-param_rule).
 
 ```yaml
 param_rule:
@@ -424,7 +426,10 @@ param_rule:
 
 ### Value Class (Attach Mode)
 
-The Value class allows attaching multiple parameter sets to a single object. This is useful for topologies like:
+The Value class allows attaching multiple parameter sets to a single object —
+the mechanism that replaces a loop in a template. See
+[Attach Mode](Parameter-Generation#attach-mode-value-class) for how the values
+are generated. This is useful for topologies like:
 - Multiple VLAN configurations per switch
 - Multiple static routes per router
 - Dynamic file mount configurations
@@ -804,7 +809,7 @@ groupclass:
 
 ### Placing nodes on machines: the `worker` group class
 
-A lab larger than one machine is drawn as one topology, and the machines are
+A lab larger than one machine is drawn as one graph, and the machines are
 subgraphs of a group class named `worker` — the one name dot2net reserves for a
 placement unit.
 
@@ -829,7 +834,8 @@ What follows from naming it:
 
 - **containerlab writes one `topo.yaml` per machine**, and TiNET one `spec.yaml`.
   Each holds the nodes of that machine and the links it can wire itself; a link
-  that leaves a machine appears in neither, since no topology file can make it
+  that leaves a machine appears in neither, since neither file describes
+  anything outside its own machine
 - **A node in two `worker` groups is rejected** — it cannot be in two places
 - **A shared segment reaching across machines is replaced with one bridge per
   machine**, linked to each other, so the segment costs one link leaving a
@@ -855,7 +861,7 @@ ConfigTemplates can be coordinated in several ways:
 |-----------|---------|-------------|
 | **[Hierarchical](#hierarchical-style-standard)** | Template embedding | Embed child templates via `{{ .self_xxx }}` or `{{ .interfaces_xxx }}` |
 | **[Sort](#sort-style)** | Group aggregation | Collect templates into groups, then merge with sorting |
-| **[blocks.before/after](#config-block-ordering-blocksbefore-after)** | Output ordering | Control position of blocks relative to other templates |
+| **[blocks.before/after](#config-block-ordering-blocksbefore-and-blocksafter)** | Output ordering | Control position of blocks relative to other templates |
 | **[required_params](#conditional-template-output-required_params)** | Conditional output | Skip entire block if parameters are missing |
 | **[depends](#named-templates-hierarchical-mechanism)** | Processing order | Required for same-object template embedding (e.g., `{{ .self_xxx }}`) |
 
@@ -1019,7 +1025,7 @@ nodeclass:
 
 **Note:** `required_params` checks both regular parameters and relative parameters (e.g., `self_startup`, `values_*`).
 
-### Config Block Ordering (blocks.before/after)
+### Config Block Ordering (blocks.before and blocks.after)
 
 The `blocks` field controls where a template's output is positioned relative to other templates:
 

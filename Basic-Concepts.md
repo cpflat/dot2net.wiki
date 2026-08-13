@@ -8,15 +8,17 @@ topology-driven configuration approach.
 > configures it — taken together, one network you can generate and deploy. That
 > follows the tools dot2net writes for, where a "topology" carries the nodes'
 > images and configuration as well as the wires between them. When only the
-> graph is meant, this documentation says **the DOT file**; a **topology file**
-> is always something dot2net generates for a platform, such as containerlab's
-> `topo.yaml`.
+> graph is meant, this documentation says **the DOT file** or **the graph**; a
+> **topology file** is always something dot2net generates for a platform, such
+> as containerlab's `topo.yaml`. The split described next — a *topology
+> description* plus a *generalized configuration* — is the split **inside** one
+> topology.
 
 ## Topology-driven Configuration
 
 ### The Problem with Traditional Network Configuration
 
-Traditional network configuration management faces a critical challenge: **tightly coupled topology and configuration**. When you need to add a single device to a network, you typically must:
+Traditional network configuration management faces a critical challenge: **the network structure and its configuration are tightly coupled**. When you need to add a single device to a network, you typically must:
 
 1. **Configure the new device** with appropriate settings
 2. **Update adjacent devices** to recognize the new connection
@@ -38,19 +40,19 @@ Network Configuration = Topology Description + Generalized Configuration
 - **Network structure**: Which devices exist and how they connect
 - **Device roles**: What type each device is (router, switch, host, etc.)
 - **Connection properties**: Link types, VLANs, protocol layers
-- **Expressed in**: DOT language (Graphviz format)
+- **Expressed in**: DOT language (Graphviz format) — see [DOT File Syntax](DOT-File-Syntax)
 
 #### 2. Generalized Configuration (How)
 - **Device behavior**: How each type of device should be configured
 - **Template definitions**: Reusable configuration patterns
 - **Parameter policies**: Automatic IP assignment, naming schemes
-- **Expressed in**: YAML configuration files
+- **Expressed in**: YAML configuration files — see [YAML Configuration](YAML-Configuration)
 
 ### Key Benefits
 
 With this separation, you can:
 
-- **Change topology** by modifying only the DOT file
+- **Change the graph** by modifying only the DOT file
 - **Change device behavior** by modifying only the YAML templates
 - **Scale effortlessly** as complexity is managed through reusable patterns
 - **Eliminate errors** through automatic parameter calculation and consistency
@@ -63,7 +65,7 @@ dot2net automates critical network parameters to eliminate manual errors and ens
 - **Automatic IP assignment**: Network-wide IP address calculation and subnet management
 - **Parameter inheritance**: Automatic parameter flow through network hierarchy
 
-These automated features ensure that network configurations remain consistent and error-free as topologies scale and evolve.
+These automated features ensure that network configurations remain consistent and error-free as topologies scale and evolve. How the addresses are worked out, and how to steer them, is [Parameter Generation](Parameter-Generation).
 
 ## Core Architecture
 
@@ -180,7 +182,7 @@ dot2net supports **multi-layer network descriptions** without requiring separate
 ### Layer Benefits
 
 - **Simplified input**: One DOT file instead of multiple layer-specific files
-- **Consistent changes**: Modify topology once, affects all relevant layers
+- **Consistent changes**: Modify the graph once, affects all relevant layers
 - **Complex protocols**: Support overlay networks, tunneling, multi-protocol routing
 
 ## Object Categories
@@ -204,7 +206,7 @@ Each referential object generates its own config block using a template, and the
 
 ## Practical Examples
 
-### Simple Topology Change
+### Changing the Graph
 
 **Before (Traditional)**:
 ```
@@ -256,3 +258,11 @@ The template automatically adapts based on:
 ---
 
 Understanding these concepts enables you to effectively use dot2net for both simple network topologies and complex, large-scale emulation environments. The topology-driven approach scales from small test networks to enterprise-scale emulations with thousands of devices.
+
+## See Also
+
+- [Tutorial](Tutorial) - Install dot2net and build a first topology
+- [DOT File Syntax](DOT-File-Syntax) - The graph half: nodes, links and class labels
+- [YAML Configuration](YAML-Configuration) - The configuration half: classes, templates and parameters
+- [Parameter Generation](Parameter-Generation) - How addresses and names are worked out
+- [Best Practices](Best-Practices) - Patterns that hold up as a topology grows

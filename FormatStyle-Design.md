@@ -317,5 +317,5 @@ Look for these messages:
 ## Related Documentation
 
 - **[YAML Configuration](YAML-Configuration)** - Complete YAML config reference
-- **[Template System](./Template-System.md)** - Template syntax and features
+- **[Template System](Template-System)** - Template syntax and features
 - **CHANGELOG.md** - v0.6.0 release notes with migration guide
