@@ -135,7 +135,7 @@ Every template output goes through Format Phase formatting before being stored o
 ### FRR vtysh Command Format
 
 Used to generate vtysh command-line invocations. **The frr module already
-provides this one as `FRRVtyshCLI`** — a scenario that loads the module writes
+provides this one as `FRRVtyshCLI`** — a topology that loads the module writes
 `format: FRRVtyshCLI` rather than defining its own. It is shown here because it
 is the clearest example of what a FormatStyle does:
 

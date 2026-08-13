@@ -87,7 +87,7 @@ Modules extend dot2net with platform-specific functionality:
 | `containerlab` | Containerlab topology generation |
 | `tinet` | TiNET configuration generation |
 | `kathara` | Kathara `lab.conf` generation |
-| `assert` | Checks that classes the scenario expects really are applied |
+| `assert` | Checks that classes the topology expects really are applied |
 
 Modules are loaded based on the `module:` field in YAML configuration and can:
 - Add FormatStyles and class definitions

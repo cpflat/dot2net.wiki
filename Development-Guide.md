@@ -64,19 +64,19 @@ go test -v ./internal/test
 go test -v ./pkg/model -run TestLoadConfig
 ```
 
-### Example Scenario Tests
+### Example Topology Tests
 
-The `internal/test/example_test.go` file runs tests against all example scenarios in the `example/` directory. Each scenario compares generated output against expected files in `expected/` subdirectories.
+The `internal/test/example_test.go` file runs tests against all example topologies in the `example/` directory. Each topology compares generated output against expected files in `expected/` subdirectories.
 
 ### Updating Expected Values
 
 When you intentionally change output behavior, update the expected values:
 
 ```bash
-# Update all scenarios
+# Update all topologies
 ./tool/generate_expected.sh
 
-# Update a specific scenario
+# Update a specific topology
 ./tool/generate_expected.sh scenario_name
 ```
 

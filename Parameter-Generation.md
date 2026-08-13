@@ -527,7 +527,7 @@ The `format: comma_list` option uses [FormatStyle](FormatStyle-Design) to join v
 
 ## Summary: Choosing the Right Approach
 
-| Scenario | Mode | Type/Source |
+| Topology | Mode | Type/Source |
 |----------|------|-------------|
 | Unique ID per object | distribute | integer |
 | Same value per segment | distribute (assign: segment) | integer |

@@ -1,11 +1,18 @@
 # dot2net Wiki
 
-Welcome to the **dot2net** documentation. dot2net implements **Topology-driven Configuration** that separates network topology from configuration settings, automatically generating all device configurations from a simple topology graph (DOT) and reusable templates (YAML).
+Welcome to the **dot2net** documentation. dot2net implements **topology-driven
+configuration**: you describe the network as a graph (DOT) and configure it with
+reusable classes and templates (YAML), and dot2net works out the addresses and
+writes every device's configuration — and the files the emulation platform needs
+to deploy it.
+
+The pair you write, taken together, is what this documentation calls a
+**topology**. See [Basic Concepts](Basic-Concepts).
 
 ## 📖 Documentation
 
 ### **Getting Started**
-- [Upgrading to 0.8.0](Upgrading-to-0.8) - **What changes for a scenario written for 0.7.x**
+- [Upgrading to 0.8.0](Upgrading-to-0.8) - **What changes for a topology written for 0.7.x**
 - [Tutorial](Tutorial) - Installation, basic usage, and first steps with dot2net
 - [Basic Concepts](Basic-Concepts) - Topology-driven configuration principles and architecture
 
@@ -24,15 +31,15 @@ Welcome to the **dot2net** documentation. dot2net implements **Topology-driven C
 - [Module: Kathara](Module-Kathara) - Kathara lab.conf generation
 - [Module: FRR](Module-FRR) - FRR FormatStyle and file logging
 
-### **Writing a scenario well**
-- [Best Practices](Best-Practices) - How to design a scenario, what multi-host asks of it, and what to do when something is wrong
+### **Writing a topology well**
+- [Best Practices](Best-Practices) - How to design a topology, what multi-host asks of it, and what to do when something is wrong
 
 ## 🔧 Developer Documentation
 
 - [Architecture Overview](Architecture-Overview) - Packages, the path from DOT to generated files, and the module system's place in it
 - [NetworkModel Design](NetworkModel-Design) - The objects the model is built from, and the interfaces they implement
 - [FormatStyle Design](FormatStyle-Design) - The two-phase formatting that keeps control syntax out of templates
-- [Module Development](Module-Development) - Writing a module: the interfaces, when each runs, and what a module may say to a scenario
+- [Module Development](Module-Development) - Writing a module: the interfaces, when each runs, and what a module may say to a topology
 - [Development Guide](Development-Guide) - Building, testing, releasing, and how to contribute
 
 ## 🤝 Community

@@ -55,7 +55,7 @@ One level down, the convention finds nothing.
 
 Kathara mounts directories and refuses single files. What is mounted is
 therefore a directory, and mounting one **replaces what the image had there** —
-dot2net cannot see inside an image to know whether that is safe. So the scenario
+dot2net cannot see inside an image to know whether that is safe. So the topology
 says which directories it is willing to take over:
 
 ```yaml
@@ -77,16 +77,16 @@ do by accident, and a name that matches nothing is nearly always a misspelling.
 
 | | Why |
 |---|---|
-| **Interfaces named by the scenario** | Kathara derives an interface's name from its index in `lab.conf`, so a device's interfaces are `eth0`, `eth1`, ... An interface class asking for another prefix is rejected. |
+| **Interfaces named by the topology** | Kathara derives an interface's name from its index in `lab.conf`, so a device's interfaces are `eth0`, `eth1`, ... An interface class asking for another prefix is rejected. |
 | **A hole in a device's interface indexes** | Kathara rejects the lab. dot2net names the case rather than emitting it. |
-| **Device names outside `[a-z0-9_]{1,30}`** | Kathara's own rule, checked here so the message can name the scenario's node. |
-| **Nodes placed on more than one machine** | A `lab.conf` describes one machine. A scenario declaring `worker` groups is rejected. |
+| **Device names outside `[a-z0-9_]{1,30}`** | Kathara's own rule, checked here so the message can name the topology's node. |
+| **Nodes placed on more than one machine** | A `lab.conf` describes one machine. A topology declaring `worker` groups is rejected. |
 
 ## Required Parameters
 
 | Parameter | Meaning |
 |---|---|
-| `image` | The device's image. Without one Kathara starts its own base image, which is rarely what a scenario means. |
+| `image` | The device's image. Without one Kathara starts its own base image, which is rarely what a topology means. |
 
 ## Options
 
@@ -122,12 +122,12 @@ sudo ./kathara/kathara.sh destroy      # teardown, collect, then lclean
 
 It knows where its files are and how to reach a device, which matters here:
 Kathara reads its files from the directory it runs in, and `kathara exec` cannot
-pass a command containing `-c`. A scenario that collects files or has teardown
+pass a command containing `-c`. A topology that collects files or has teardown
 commands needs the script for them to happen. See
 [Command Reference](Command-Reference#entry-point-scripts).
 ## See Also
 
-- [Module System](Module-System) - How modules work, and where a module and a scenario meet
+- [Module System](Module-System) - How modules work, and where a module and a topology meet
 - [File Output](File-Output) - `path`, `provide` and how files reach a container
 - [Module: Containerlab](Module-Containerlab)
 - [Module: TiNET](Module-TiNet)

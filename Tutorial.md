@@ -70,7 +70,7 @@ After building, you'll have a `dot2net` executable in your current directory.
 
 Let's create a simple 3-router network to understand the basics.
 
-### Step 1: Navigate to Tutorial Scenario
+### Step 1: Navigate to Tutorial Topology
 
 ```bash
 cd tutorial/

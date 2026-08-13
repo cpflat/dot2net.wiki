@@ -1,6 +1,6 @@
 # Upgrading to 0.8.0
 
-A scenario written for 0.7.x meets several changes at once. This page is what to
+A topology written for 0.7.x meets several changes at once. This page is what to
 read before upgrading one; the [CHANGELOG](https://github.com/cpflat/dot2net/blob/master/CHANGELOG.md)
 describes each in full.
 
@@ -10,7 +10,7 @@ A file declared with `path: /etc/frr/frr.conf` is written to
 `r1/etc/frr/frr.conf`, not `r1/frr.conf`. A node's files are laid out by the
 path they take inside the container.
 
-**What to do:** nothing in the scenario. Anything reading generated files by
+**What to do:** nothing in the topology. Anything reading generated files by
 path — a script, another tool — has to follow. See
 [File Output](File-Output#reaching-the-container-path-and-provide).
 
@@ -41,7 +41,7 @@ keeps for itself.
 
 ## A shared segment reaching across machines is replaced with bridges
 
-A multi-host scenario that drew a segment spanning machines now gets one bridge
+A multi-host topology that drew a segment spanning machines now gets one bridge
 per machine, linked to each other, instead of one link leaving a machine per
 member on the far side.
 
@@ -55,7 +55,7 @@ connection as well, so an interface marked virtual silently removed the link it
 sat on. It now says what it says: the interface is not deployed, and whether a
 link is emitted follows from whether a platform is being told to make one.
 
-**What to do:** a scenario that used `virtual` on an interface to drop a link
+**What to do:** a topology that used `virtual` on an interface to drop a link
 gets the link. If the link should not exist, say so on the connection.
 
 ## Mistakes that used to be quiet are now errors
@@ -74,7 +74,7 @@ what is wrong and how to write it instead.
 0.7.0 documented writing `<device>.startup` yourself, with `name_suffix:
 .startup` and `output: root`. The Kathara module owns that file now.
 
-**What to do:** if the scenario declared it, drop the declaration and write a
+**What to do:** if the topology declared it, drop the declaration and write a
 `startup` template instead — the same one containerlab and TiNET already read:
 
 ```yaml
@@ -92,5 +92,5 @@ is loaded, and dot2net says which two definitions collided.
 ## See Also
 
 - [File Output](File-Output) - `path`, `provide`, and how files reach a container
-- [Module System](Module-System#where-a-module-and-a-scenario-meet) - which names cross between a module and a scenario
+- [Module System](Module-System#where-a-module-and-a-topology-meet) - which names cross between a module and a topology
 - [Module: Kathara](Module-Kathara)

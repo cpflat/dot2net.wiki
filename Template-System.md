@@ -85,8 +85,8 @@ These parameters are generated based on layer policies and automatic IP assignme
 **Node IP parameters:**
 ```
 {{ .ip_loopback }}   // Loopback IP (e.g., "10.255.0.1")
-{{ .ipv4_loopback }} // IPv4 loopback (dual-stack scenarios)
-{{ .ipv6_loopback }} // IPv6 loopback (dual-stack scenarios)
+{{ .ipv4_loopback }} // IPv4 loopback (dual-stack topologies)
+{{ .ipv6_loopback }} // IPv6 loopback (dual-stack topologies)
 ```
 
 #### 3. **DOT File Parameters** (User-specified in topology)
@@ -253,7 +253,7 @@ When dot2net processes the network model, it adds relationship-based parameters 
 
 #### Complete Namespace Example
 
-For interface `r1.eth0` in a BGP scenario, the complete namespace combines:
+For interface `r1.eth0` in a BGP topology, the complete namespace combines:
 
 **Stage 1 (Individual parameters):**
 ```
@@ -367,7 +367,7 @@ interface {{ .name }}
 ```
 
 
-## Writing a literal `{{ }}`
+## Passing `{{ }}` through to another tool
 
 A generated file is sometimes itself a template for another tool — TENTOU's
 `infra.yml` holds `{{ip.r1.eth0}}`, and Ansible and Helm use the same marks. The
@@ -738,7 +738,7 @@ Group → Node → Interface
 
 ## Template Assembly Approaches
 
-dot2net provides two fundamental approaches for assembling configuration templates, each with distinct advantages for different scenarios.
+dot2net provides two fundamental approaches for assembling configuration templates, each with distinct advantages for different topologies.
 
 ### Hierarchical Assembly
 
@@ -894,7 +894,7 @@ config:
 **When to use:**
 - Repetitive configuration patterns across multiple objects
 - When configuration blocks should be aggregated and sorted
-- For scenarios where exact positioning is less critical than logical grouping
+- For topologies where exact positioning is less critical than logical grouping
 - When multiple objects need to contribute to shared configuration sections
 
 **Example pattern:**
@@ -935,7 +935,7 @@ nodeclass:
 
 ### Hybrid Approaches
 
-Complex scenarios often benefit from combining both approaches:
+Complex topologies often benefit from combining both approaches:
 
 ```yaml
 nodeclass:
@@ -1062,7 +1062,7 @@ interfaceclass:
 
 #### Bidirectional Usage Examples
 
-**Complete bidirectional scenario** where both approaches complement each other:
+**Complete bidirectional topology** where both approaches complement each other:
 
 ```yaml
 # Interface uses Hierarchical for structure, contributes to Sort groups
@@ -1185,7 +1185,7 @@ Every entry under a class's `config:` is a ConfigTemplate. These are its fields.
 
 A name that dot2net owns — `startup`, `teardown` — is a **hook**: a module reads
 it and puts it where its own platform runs such things. See
-[Module System](Module-System#where-a-module-and-a-scenario-meet).
+[Module System](Module-System#where-a-module-and-a-topology-meet).
 
 ### Where the text comes from
 
@@ -1467,7 +1467,7 @@ interfaceclass:
 - Ensure layer specification matches actual network connections
 - Confirm that referential objects have proper class assignments
 
-## Examples from Real Scenarios
+## Examples from Real Topologies
 
 ### Basic BGP Configuration
 

@@ -9,7 +9,7 @@ dot2net [COMMAND] [OPTIONS] <topology.dot>
 ```
 
 **Arguments:**
-- `<topology.dot>` - Network topology file in DOT format (required)
+- `<topology.dot>` - The DOT file describing the network (required)
 
 **Common Options:**
 - `-c, --config <file>` - Configuration YAML file (default: `input.yaml`)
@@ -42,7 +42,7 @@ dot2net build -v input.dot
 dot2net build -p profile.out input.dot
 ```
 
-**Example with ospf_simple scenario:**
+**Example with ospf_simple topology:**
 ```bash
 cd example/ospf_simple/
 dot2net build -c input.yaml input.dot
@@ -108,7 +108,7 @@ dot2net params -a input.dot
 dot2net params input.dot > params.txt
 ```
 
-**Example with ospf_simple scenario:**
+**Example with ospf_simple topology:**
 ```bash
 cd example/ospf_simple/
 dot2net params -c input.yaml input.dot
@@ -172,7 +172,7 @@ dot2net visual -l ipv4 input.dot > ipv4_layout.dot
 dot2net visual input.dot | dot -Tsvg > addr.svg
 ```
 
-**Example with ospf_simple scenario:**
+**Example with ospf_simple topology:**
 ```bash
 cd example/ospf_simple/
 dot2net visual -c input.yaml input.dot
@@ -228,7 +228,7 @@ dot2net data input.dot > network_data.json
 dot2net data input.dot | jq '.nodes[].name'
 ```
 
-**Example with ospf_simple scenario:**
+**Example with ospf_simple topology:**
 ```bash
 cd example/ospf_simple/
 dot2net data -c input.yaml input.dot
@@ -302,7 +302,7 @@ dot2net files input.dot
 dot2net files -v input.dot
 ```
 
-**Example with ospf_simple scenario:**
+**Example with ospf_simple topology:**
 ```bash
 cd example/ospf_simple/
 dot2net files -c input.yaml input.dot
@@ -365,7 +365,7 @@ dot2net clean --dry-run input.dot
 dot2net clean -v input.dot
 ```
 
-**Example with ospf_simple scenario:**
+**Example with ospf_simple topology:**
 ```bash
 cd example/ospf_simple/
 dot2net clean --dry-run -c input.yaml input.dot
@@ -476,7 +476,7 @@ dot2net visual input.dot | dot -Tpdf > debug_layout.pdf
 
 ## Notes
 
-- The DOT topology file is always required as a positional argument
+- The DOT file is always required as a positional argument
 - Configuration files are referenced relative to the current working directory
 - Use `--verbose` flag for detailed output when troubleshooting
 - The `--dry-run` option for `clean` command is useful for safely previewing deletions

@@ -661,7 +661,7 @@ digraph vlan_network {
 
 ### 1. Start Simple
 - Begin with NodeClass and InterfaceClass using `headlabel`/`taillabel`
-- Add ConnectionClass and segments only when needed for complex scenarios
+- Add ConnectionClass and segments only when needed for complex topologies
 
 ### 2. Consistent Edge Notation
 - Always use `->` with `dir="none"` for physical connections
@@ -710,7 +710,7 @@ A -> B [
 ];
 ```
 
-The key is to start with the fundamental NodeClass and InterfaceClass approach, then gradually add advanced features only when they provide clear value for your specific network scenario.
+The key is to start with the fundamental NodeClass and InterfaceClass approach, then gradually add advanced features only when they provide clear value for your specific network topology.
 
 ## Q&A
 
@@ -745,16 +745,16 @@ Directed edges with `dir="none"` provide more control:
 - Maintain compatibility with advanced features
 - Provide clearer semantics about connection endpoints
 
-Undirected edges (`--`) work for basic scenarios but have limited functionality for complex network configurations.
+Undirected edges (`--`) work for basic topologies but have limited functionality for complex network configurations.
 
 ### When should I use advanced features like ConnectionClass and segments?
 
 Start with the basic NodeClass + InterfaceClass approach. Add advanced features only when you need:
 - **ConnectionClass**: When the connection itself needs configuration (VLAN trunks, bandwidth settings, etc.)
 - **Segments**: When multiple connections share properties and should be managed together
-- **Complex scenarios**: Large networks with sophisticated requirements
+- **Complex topologies**: Large networks with sophisticated requirements
 
-The basic approach handles most network scenarios effectively.
+The basic approach handles most network topologies effectively.
 
 ## Multiple DOT File Input
 

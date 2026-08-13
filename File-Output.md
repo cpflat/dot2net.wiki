@@ -25,7 +25,7 @@ file:
     name_suffix: .sh              # Results in "r1.sh", "r2.sh"
 ```
 
-> **A platform's own files are declared by its module, not by your scenario.**
+> **A platform's own files are declared by its module, not by your topology.**
 > `lab.conf`, `topo.yaml`, `spec.yaml` and Kathara's `<device>.startup` are
 > output files of the containerlab, TiNET and Kathara modules. You write the
 > content as a template — a node config entry named `startup`, for instance —
@@ -179,7 +179,7 @@ take ownership of it.
 
 A **copied** file waits in a staging directory — `r1/staging/etc/motd`, mounted
 read only at `/staging` — and is copied to its own path by a command the module
-puts ahead of the scenario's own startup commands. Copy cannot serve a file read
+puts ahead of the topology's own startup commands. Copy cannot serve a file read
 while booting on any platform: containerlab's `exec:`, TiNET's `cmds:` and
 Kathara's `<device>.startup` all run after the container has started.
 
@@ -201,10 +201,10 @@ nodeclass:
 Each entry is a template, so a path that follows a value stays right when the
 value is changed. Collected files land in `collected/<node>/<the path inside the
 container>`, beside the generated tree rather than in it. A module can declare
-what it needs back — `frrLogFile` collects its own log — so a scenario that
+what it needs back — `frrLogFile` collects its own log — so a topology that
 never named the file does not have to name it to get it back.
 
-The entry script does the copying, which is why a scenario that collects
+The entry script does the copying, which is why a topology that collects
 anything needs one (`module_config.<module>.generate_scripts: true`). See
 [Command Reference](Command-Reference#entry-point-scripts).
 

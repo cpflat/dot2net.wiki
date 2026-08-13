@@ -343,7 +343,7 @@ This creates an `eth0` management interface on each node, addressed from
 
 > containerlab keeps `eth0` for its management interface, and since 0.8.0 it is
 > **not attached by default** — see
-> [module_config](#module-configuration). A scenario that turns it back on has
+> [module_config](#module-configuration). A topology that turns it back on has
 > to name its data interfaces something other than `eth0`, through an interface
 > class `prefix`; dot2net says so while generating rather than letting
 > containerlab refuse at deploy time.
@@ -424,7 +424,7 @@ param_rule:
 
 ### Value Class (Attach Mode)
 
-The Value class allows attaching multiple parameter sets to a single object. This is useful for scenarios like:
+The Value class allows attaching multiple parameter sets to a single object. This is useful for topologies like:
 - Multiple VLAN configurations per switch
 - Multiple static routes per router
 - Dynamic file mount configurations
@@ -458,7 +458,7 @@ param_rule:
 | `range` | Numbers counted off one per object | `start`, `end` |
 | `sequence` | The same, put into a format string — for a name or an identifier built around a number | `start`, `end`, `format` |
 | `list` | Values written out, handed out in order | `values` (array) |
-| `file` | Values read from a file, for a list too long or too external to write in the scenario | `file` |
+| `file` | Values read from a file, for a list too long or too external to write in the topology | `file` |
 
 **Template Reference:**
 
@@ -528,7 +528,7 @@ module:
 Settings that belong to one platform rather than to the topology go under
 `module_config`, in a section named after the module. `global:` is for what
 every platform shares; what a module offers is its own, and a section naming a
-module the scenario does not load is rejected, since it does nothing and is
+module the topology does not load is rejected, since it does nothing and is
 nearly always a typo.
 
 ```yaml
@@ -562,7 +562,7 @@ that means depends on what carries it, and each is decided on its own:
 
 > **Changed in 0.8.0.** A virtual interface used to take its connection with it,
 > so marking an interface virtual silently removed the link. It no longer does.
-> A scenario that relied on that gets the link — say it on the connection
+> A topology that relied on that gets the link — say it on the connection
 > instead.
 
 Whether a platform is told to make a link is a property of the template that
@@ -615,7 +615,7 @@ What "wins" means depends on the field:
 |---|---|
 | `values`, `params`, `collect` | **added together**. Every class contributes; two of the same strength setting the same key differently is the error above |
 | `deploy`, `prefix`, and other single-valued fields | **the strongest wins**. A class that says nothing makes no claim, so it never conflicts with anything |
-| `config` | **added together, and names must not collide at all.** Two classes defining a config entry of the same name is an error whatever their strength: a template is not a value to be overridden, and a scenario cannot replace a module's. The exception is a [hook name](Module-System#where-a-module-and-a-scenario-meet), where a module's part and the scenario's are merged on purpose |
+| `config` | **added together, and names must not collide at all.** Two classes defining a config entry of the same name is an error whatever their strength: a template is not a value to be overridden, and a topology cannot replace a module's. The exception is a [hook name](Module-System#where-a-module-and-a-topology-meet), where a module's part and the topology's are merged on purpose |
 | `use` | attaches the named class. It is not inheritance: the attached class stands beside this one, keeping the strength it came with — so a module's class stays weaker than what you write |
 
 ### Class Policy
@@ -689,7 +689,7 @@ nodeclass:
 - `use` - Attach another class to whatever carries this one. It attaches, rather
   than overriding: the two classes' fields are combined by the ordinary rules,
   and a module's value loses to yours. See
-  [Module System](Module-System#where-a-module-and-a-scenario-meet)
+  [Module System](Module-System#where-a-module-and-a-topology-meet)
 - `deploy` - What the platform puts in place for this node:
   - `container` (the default) - a container of its own
   - `platform` - something the platform provides rather than deploys: a bridge

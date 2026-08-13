@@ -213,7 +213,7 @@ interfaceclass:
 | **FRRVtyshCLI (commands)** | Simple, no extra files | Hard to debug, limited complexity |
 | **Config files** | Full FRR syntax, easier debugging | Requires file setup (daemons, vtysh.conf) |
 
-**Recommendation**: Use config files for production scenarios; use FRRVtyshCLI for simple tests or quick prototypes.
+**Recommendation**: Use config files for production topologies; use FRRVtyshCLI for simple tests or quick prototypes.
 
 ## Required FRR Files
 

@@ -4,21 +4,21 @@ This page explains how to use modules in dot2net.
 
 ## What a module is for
 
-A scenario says what the network is. A module turns that into something a
+A topology says what the network is. A module turns that into something a
 particular tool can act on. Which module you load depends on what you want done
 for you, and the modules are not all the same kind of thing:
 
 - **Platform modules — `containerlab`, `tinet`, `kathara`.** They write the file
   their platform reads, so a lab can be deployed by running a command instead of
-  by writing a topology by hand: `topo.yaml`, `spec.yaml`, `kathara/lab.conf`,
+  by writing those files by hand: `topo.yaml`, `spec.yaml`, `kathara/lab.conf`,
   along with the mounts, the links and the commands each of them expresses in
-  its own way. **This is where the automation is**: the same scenario becomes a
+  its own way. **This is where the automation is**: the same topology becomes a
   lab on any of the three.
 - **Software modules — `frr`.** They help write the configuration of the
   software running *inside* the nodes: a format that turns a block of
   configuration into vtysh commands, a class that gives a node file logging.
   They know nothing about how the lab is deployed.
-- **Checking modules — `assert`.** They verify what the scenario expects of
+- **Checking modules — `assert`.** They verify what the topology expects of
   itself, such as a class that must apply to something.
 - **`builtin`** is always loaded and supplies the default formats.
 
@@ -26,8 +26,8 @@ Loading a module adds some or all of:
 
 - **File definitions** - files the module writes (`topo.yaml`, `spec.yaml`, ...)
 - **FormatStyles** - ready-made formatting rules
-- **Classes** - some for its own use, some for a scenario to `use:`
-- **Requirements** - what it needs from the scenario, reported when missing
+- **Classes** - some for its own use, some for a topology to `use:`
+- **Requirements** - what it needs from the topology, reported when missing
 
 ## Loading Modules
 
@@ -87,18 +87,18 @@ Modules may require specific config blocks or parameters:
 
 If requirements are not met, dot2net reports an error.
 
-## Where a module and a scenario meet
+## Where a module and a topology meet
 
-A module and a scenario have to pass names to each other, and which names may
+A module and a topology have to pass names to each other, and which names may
 cross is a short list rather than a growing one. Two kinds, and no others:
 
-| What crosses | Where the scenario writes it | What it means |
+| What crosses | Where the topology writes it | What it means |
 |---|---|---|
 | the **class names** a module publishes | `use:` | "give this node what that class carries" |
 | the **value names** a module publishes | `values:` | "and set it up like this" |
 | the **hook names dot2net itself owns** | `config: - name:` | "run this, wherever this platform runs such things" |
 
-A module's own block names are its business. A scenario naming one would be
+A module's own block names are its business. A topology naming one would be
 reaching into a module's insides, and the ways the two can talk to each other
 would multiply with every module and every feature until nobody could say what
 they are.
@@ -120,9 +120,9 @@ nodeclass:
 ```
 
 A class pulled in with `use:` can define a template under a hook name too, and
-what the module has to do is merged **ahead** of what the scenario asked for
-there — a scenario's commands run on ground the module has prepared. So a
-scenario writes one line and nothing else:
+what the module has to do is merged **ahead** of what the topology asked for
+there — a topology's commands run on ground the module has prepared. So a
+topology writes one line and nothing else:
 
 ```yaml
 nodeclass:
@@ -130,21 +130,21 @@ nodeclass:
     use: [frrLogFile]      # the module adds its own commands to this node's startup
 ```
 
-Two classes of the scenario's own naming one hook is still rejected: nothing
+Two classes of the topology's own naming one hook is still rejected: nothing
 would say which of them wins.
 
 ### Names that begin with an underscore
 
 A module's internal classes are named `_clabNode`, `_katharaInterface` and so
 on. The underscore says the same thing the rule above says: these are not for a
-scenario to name.
+topology to name.
 
 ## What the three platforms differ in
 
-A scenario is written once, but the platforms are not alike, and where they
+A topology is written once, but the platforms are not alike, and where they
 differ dot2net either hides it or reports it. This table is what was measured
 while the modules were built; it is here because the differences decide what a
-scenario can ask for.
+topology can ask for.
 
 | | containerlab | TiNET | Kathara |
 |---|---|---|---|
@@ -168,7 +168,7 @@ exits 0; TiNET's output is piped to a shell on the **host**, so the part after
 
 ## The assert module
 
-`assert` checks that classes the scenario expects to matter really are applied.
+`assert` checks that classes the topology expects to matter really are applied.
 A class that nothing carries produces nothing, and a class label that never
 matched is invisible — a typo in a DOT file looks exactly like a class with
 nothing to say.
@@ -246,7 +246,7 @@ output/
 | tinet | TiNET specification generation | [Module: TiNET](Module-TiNet) |
 | kathara | Kathara `lab.conf` generation | [Module: Kathara](Module-Kathara) |
 | frr | FRR FormatStyle and file logging | [Module: FRR](Module-FRR) |
-| assert | Checks that classes the scenario expects really are applied | [Module System](Module-System#the-assert-module) |
+| assert | Checks that classes the topology expects really are applied | [Module System](Module-System#the-assert-module) |
 
 ## Writing a module
 

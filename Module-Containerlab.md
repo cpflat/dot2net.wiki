@@ -67,7 +67,7 @@ while generating rather than letting containerlab refuse at deploy time.
 ## Bridges the topology names
 
 containerlab refuses to deploy while a bridge its topology names does not exist.
-A scenario that uses a shared medium provided by the platform can pull in a
+A topology that uses a shared medium provided by the platform can pull in a
 ready-made class, and the module writes the script that makes them:
 
 ```yaml
@@ -86,7 +86,7 @@ entry script deletes them again when the lab is destroyed.
 
 ## One topology file per machine
 
-When a scenario declares `worker` groups, the topology file becomes
+When a topology declares `worker` groups, the topology file becomes
 group-scoped: each machine gets its own, holding its nodes and the links it can
 wire itself. A link that leaves a machine appears in neither, since no topology
 file can make it — see
@@ -132,7 +132,7 @@ nodeclass:
           - "ip addr add {{ .ip_loopback }}/32 dev lo"
 ```
 
-**Behavior:** a scenario must define a `startup` template somewhere — containerlab
+**Behavior:** a topology must define a `startup` template somewhere — containerlab
 reports `node config templates named startup is required` without one. A node
 whose `startup` comes out empty gets no `exec:` section, which is where this
 differs from TiNET: it writes a `node_configs` entry either way.
@@ -265,7 +265,7 @@ sudo ./containerlab.sh destroy
 
 Its `destroy` does more than containerlab's own: it runs the lab's `teardown`
 commands, copies out the files it collects, destroys the lab, and deletes the
-bridges `setup-bridges.sh` made — reporting any step that failed. A scenario
+bridges `setup-bridges.sh` made — reporting any step that failed. A topology
 that collects files or has teardown commands needs the script for them to
 happen at all. See [Command Reference](Command-Reference#entry-point-scripts).
 ## See Also

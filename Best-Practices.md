@@ -109,7 +109,7 @@ that reaches across with a bridge on each side.
   machine instead of one per member on the far side — each of which costs a VLAN
   from a finite pool
 - **The links between machines are yours to make.** No topology file can create
-  them; `boundary_crossing_connection_class` is how a scenario gets a list of
+  them; `boundary_crossing_connection_class` is how a topology gets a list of
   them to act on
 - **Copy `example/ospf_multihost`** rather than starting from scratch
 
@@ -117,7 +117,7 @@ See [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the
 
 ## Working incrementally
 
-### The order to build a scenario in
+### The order to build a topology in
 
 1. **Start with topology**: Define basic network structure in DOT
 2. **Add device types**: Assign NodeClass labels to establish device roles
@@ -148,7 +148,7 @@ dot2net files -v -c input.yaml input.dot
 
 1. **Start Minimal**: Create the simplest possible template configuration first
    - Define basic NodeClass with minimal template
-   - Test single-node scenarios before adding complexity
+   - Test single-node topologies before adding complexity
    - Verify core functionality before expanding
 
 2. **Verify Parameters**: Use `dot2net params` to understand available variables
@@ -224,7 +224,7 @@ share one file.
 1. **Check whether the downstream tool uses `{{ }}` before you start.** If it
    does, the notations collide, and the collision is quiet: a literal
    `{{ .name }}` is filled in by dot2net without a word. See
-   [Writing a literal `{{ }}`](Template-System#writing-a-literal--)
+   [Passing `{{ }}` through](Template-System#passing-through-to-another-tool)
 2. **Decide which side fills in each value, and do not let both.** The values
    inside the downstream template belong to the downstream tool at run time.
    dot2net cannot know a machine's NIC name, for instance — so let the other

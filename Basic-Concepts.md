@@ -1,6 +1,16 @@
 # Basic Concepts
 
-This page explains the fundamental concepts behind dot2net and the topology-driven configuration approach.
+This page explains the fundamental concepts behind dot2net and the
+topology-driven configuration approach.
+
+> **A word this documentation uses in a particular way.** A **topology** here is
+> not just the graph: it is what you write — the DOT file *and* the YAML that
+> configures it — taken together, one network you can generate and deploy. That
+> follows the tools dot2net writes for, where a "topology" carries the nodes'
+> images and configuration as well as the wires between them. When only the
+> graph is meant, this documentation says **the DOT file**; a **topology file**
+> is always something dot2net generates for a platform, such as containerlab's
+> `topo.yaml`.
 
 ## Topology-driven Configuration
 
@@ -123,7 +133,7 @@ vlan {{ .vlan_id }}
 
 With Value class, each VLAN becomes a **virtual object (Value)** attached to the switch. Each Value generates its own config block, which are then merged - exactly the same pattern as Interface objects, but for dynamically generated parameter sets.
 
-This maintains dot2net's core principle: **no control flow syntax in templates**, while supporting scenarios that traditionally required loops.
+This maintains dot2net's core principle: **no control flow syntax in templates**, while supporting topologies that traditionally required loops.
 
 #### Parameter Namespace Design
 Each object has a **symmetric parameter namespace** containing:
@@ -219,7 +229,7 @@ Each referential object generates its own config block using a template, and the
 - Hundreds of router interfaces
 - Different interface types (trunk, access, loopback)
 - Multiple protocols (IPv4, IPv6, MPLS)
-- Various network scenarios
+- Various network topologies
 
 The template automatically adapts based on:
 - Object's configuration classes
@@ -245,4 +255,4 @@ The template automatically adapts based on:
 
 ---
 
-Understanding these concepts enables you to effectively use dot2net for both simple network scenarios and complex, large-scale emulation environments. The topology-driven approach scales from small test networks to enterprise-scale emulations with thousands of devices.
+Understanding these concepts enables you to effectively use dot2net for both simple network topologies and complex, large-scale emulation environments. The topology-driven approach scales from small test networks to enterprise-scale emulations with thousands of devices.

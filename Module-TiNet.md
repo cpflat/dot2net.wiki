@@ -30,7 +30,7 @@ node_configs:
 | Section | Source | Description |
 |---------|--------|-------------|
 | `nodes` | DOT nodes | Node definitions with image, interfaces, mounts |
-| `switches` | `deploy: platform` nodes | Shared media TiNET realizes as bridges. The section is left out entirely when a scenario has none |
+| `switches` | `deploy: platform` nodes | Shared media TiNET realizes as bridges. The section is left out entirely when a topology has none |
 | `node_configs` | `startup` block | Commands to run on each node |
 
 ### Automatic Features
@@ -41,7 +41,7 @@ node_configs:
 
 ## One spec file per machine
 
-When a scenario declares `worker` groups, the spec file becomes group-scoped:
+When a topology declares `worker` groups, the spec file becomes group-scoped:
 each machine gets its own, holding its nodes and the links it can wire itself. A
 link that leaves a machine appears in neither, since no spec file can make it —
 see [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
@@ -220,7 +220,7 @@ sudo ./tinet.sh exec r1 ip addr
 sudo ./tinet.sh destroy     # teardown, collect, then down
 ```
 
-A scenario that collects files or has teardown commands needs the script for
+A topology that collects files or has teardown commands needs the script for
 them to happen. See [Command Reference](Command-Reference#entry-point-scripts).
 ## Comparison with Containerlab
 
