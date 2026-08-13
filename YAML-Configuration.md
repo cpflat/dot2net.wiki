@@ -846,7 +846,7 @@ What follows from naming it:
   machine
 
 The links that leave a machine are yours to make — that is what
-`boundary_crossing_connection_class` is for. `example/ospf_multihost` writes
+`boundary_crossing_connection_class` is for. `topologies/ospf_multihost` writes
 them into a file for whoever wires the machines together.
 
 ## Template Description Styles

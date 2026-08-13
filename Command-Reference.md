@@ -44,7 +44,7 @@ dot2net build -p profile.out input.dot
 
 **Example with ospf_simple topology:**
 ```bash
-cd example/ospf_simple/
+cd topologies/ospf_simple/
 dot2net build -c input.yaml input.dot
 ```
 
@@ -110,7 +110,7 @@ dot2net params input.dot > params.txt
 
 **Example with ospf_simple topology:**
 ```bash
-cd example/ospf_simple/
+cd topologies/ospf_simple/
 dot2net params -c input.yaml input.dot
 ```
 
@@ -174,7 +174,7 @@ dot2net visual input.dot | dot -Tsvg > addr.svg
 
 **Example with ospf_simple topology:**
 ```bash
-cd example/ospf_simple/
+cd topologies/ospf_simple/
 dot2net visual -c input.yaml input.dot
 ```
 
@@ -230,7 +230,7 @@ dot2net data input.dot | jq '.nodes[].name'
 
 **Example with ospf_simple topology:**
 ```bash
-cd example/ospf_simple/
+cd topologies/ospf_simple/
 dot2net data -c input.yaml input.dot
 ```
 
@@ -304,7 +304,7 @@ dot2net files -v input.dot
 
 **Example with ospf_simple topology:**
 ```bash
-cd example/ospf_simple/
+cd topologies/ospf_simple/
 dot2net files -c input.yaml input.dot
 ```
 
@@ -367,7 +367,7 @@ dot2net clean -v input.dot
 
 **Example with ospf_simple topology:**
 ```bash
-cd example/ospf_simple/
+cd topologies/ospf_simple/
 dot2net clean --dry-run -c input.yaml input.dot
 ```
 

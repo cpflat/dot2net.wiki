@@ -291,7 +291,7 @@ template:
 
 #### Real Example: Complete Namespace Formation
 
-From `example/basic_bgp/`, interface `r1.eth0` demonstrates the complete 2-stage namespace formation:
+From `topologies/basic_bgp/`, interface `r1.eth0` demonstrates the complete 2-stage namespace formation:
 
 **Stage 1 - Individual object parameters:**
 ```
@@ -1471,7 +1471,7 @@ interfaceclass:
 
 ### Basic BGP Configuration
 
-From `example/basic_bgp/input.yaml`:
+From `topologies/basic_bgp/input.yaml`:
 
 ```yaml
 nodeclass:

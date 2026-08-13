@@ -113,7 +113,7 @@ bridge on each side.
   describes anything outside its own machine, so neither can create them;
   `boundary_crossing_connection_class` is what marks them, so a template can
   configure the ends that sit on either side
-- **Copy `example/ospf_multihost`** rather than starting from scratch
+- **Copy `topologies/ospf_multihost`** rather than starting from scratch
 
 See [Placing nodes on machines](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class).
 

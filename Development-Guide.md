@@ -66,7 +66,7 @@ go test -v ./pkg/model -run TestLoadConfig
 
 ### Example Topology Tests
 
-The `internal/test/example_test.go` file runs tests against all example topologies in the `example/` directory. Each topology compares generated output against expected files in `expected/` subdirectories.
+The `internal/test/example_test.go` file runs tests against every topology under `topologies/` (the ones worth deploying) and `example/` (the ones that demonstrate a notation). Each topology compares generated output against expected files in its `expected/` subdirectory.
 
 ### Updating Expected Values
 
