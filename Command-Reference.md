@@ -419,6 +419,11 @@ sudo ./containerlab.sh collect            # copy out what the lab collects
 sudo ./containerlab.sh destroy            # teardown, collect, destroy, clean up
 ```
 
+`exec` reaches the container through docker on all three platforms, so the words
+you quoted stay quoted: `vtysh -c "show ip ospf neighbor"` arrives as two
+arguments, not five. The platforms' own exec commands take the whole command as
+one string, which loses that.
+
 `destroy` takes the lab down in four steps:
 
 1. the lab's `teardown` commands, run inside each node while it is still up
@@ -434,7 +439,13 @@ non-zero so that whatever called it knows which steps failed.
 | Variable | Meaning |
 |---|---|
 | `DOT2NET_COLLECT_DIR` | Where collected files go (default `collected`) |
-| `DOT2NET_LAB_NAME` | Deploy under another lab name, so the same topology can be up more than once at a time (containerlab) |
+
+A lab is named by the topology, and the script deploys and destroys it under
+that name. Renaming a lab at deploy time is not offered: containerlab's
+`deploy --name` renames the lab but `destroy` takes the name from the topology
+file regardless, so a renamed lab cannot be taken down again — and the destroy
+reports success while leaving everything running. To run one topology more than
+once at a time, generate it more than once under different names.
 
 The scripts are written executable, and each finds its own files, so they can be
 run from anywhere. What a lab tears down and collects is declared in the
