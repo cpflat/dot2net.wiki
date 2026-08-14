@@ -79,7 +79,7 @@ interface eth0
 |------|-------|---------|-------------|
 | `--config` | `-c` | `input.yaml` | Specify the configuration YAML file |
 | `--dir` | `-d` | `commands` | Directory name for per-device configuration files |
-| `--name` | | (the topology's own) | Name this lab, in place of the topology's `name:`. Generate one topology under two names to deploy it twice at once — see [Running one topology twice](#running-one-topology-twice) |
+| `--name` | | (the topology's own) | Name this lab, in place of the topology's `name:`. Generate one topology under two names to deploy it twice at once — see [Running one topology twice](#running-one-topology-twice). Every command that reads a topology takes it, so `files` and `clean` name the same files `build` wrote |
 | `--profile` | `-p` | (empty) | Profile CPU performance and output to specified file |
 | `--verbose` | `-v` | `false` | Enable verbose output |
 
