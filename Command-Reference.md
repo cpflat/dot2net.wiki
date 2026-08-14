@@ -79,8 +79,37 @@ interface eth0
 |------|-------|---------|-------------|
 | `--config` | `-c` | `input.yaml` | Specify the configuration YAML file |
 | `--dir` | `-d` | `commands` | Directory name for per-device configuration files |
+| `--name` | | (the topology's own) | Name this lab, in place of the topology's `name:`. Generate one topology under two names to deploy it twice at once — see [Running one topology twice](#running-one-topology-twice) |
 | `--profile` | `-p` | (empty) | Profile CPU performance and output to specified file |
 | `--verbose` | `-v` | `false` | Enable verbose output |
+
+#### Running one topology twice
+
+A lab's containers are named after the lab, so two labs from one topology
+collide unless they are told apart. `--name` is how: it replaces the topology's
+own `name:` for that build, and every platform's file takes the name up in the
+way that platform namespaces its containers.
+
+```bash
+mkdir lab0 lab1
+cd lab0 && dot2net build -c ../input.yaml --name lab0 ../input.dot
+cd ../lab1 && dot2net build -c ../input.yaml --name lab1 ../input.dot
+```
+
+| Platform | What carries the name |
+|---|---|
+| containerlab | the lab, so a container is `clab-lab0-r1` |
+| Kathara | the device, so `lab.conf` holds `lab0_r1` and the container is labelled with it |
+| TiNET | the node, so `spec.yaml` holds `lab0_r1` — TiNET names a container after the node and nothing else |
+
+**What does not change**: the nodes are still `r1`, `r2`, `r3`. Their files are
+still written to `r1/etc/frr/frr.conf`, the configuration inside is untouched,
+and you still say `exec r1` — each entry script knows how its own platform
+spells the name.
+
+A name has to be usable as part of a container's name: it must start with a
+letter or digit and hold only letters, digits, and `_`, `.`, `-`. dot2net says
+so at build time rather than letting the platform fail at deploy.
 
 **Output:**
 - Node-specific configuration directories (e.g., `r1/`, `r2/`, `r3/`)
@@ -441,11 +470,23 @@ non-zero so that whatever called it knows which steps failed.
 | `DOT2NET_COLLECT_DIR` | Where collected files go (default `collected`) |
 
 A lab is named by the topology, and the script deploys and destroys it under
-that name. Renaming a lab at deploy time is not offered: containerlab's
-`deploy --name` renames the lab but `destroy` takes the name from the topology
-file regardless, so a renamed lab cannot be taken down again — and the destroy
-reports success while leaving everything running. To run one topology more than
-once at a time, generate it more than once under different names.
+that name. To run one topology more than once at a time, **generate it more than
+once**, giving each build a name of its own:
+
+```bash
+dot2net build -c input.yaml --name lab0 input.dot    # in one directory
+dot2net build -c input.yaml --name lab1 input.dot    # in another
+```
+
+Each build's files name their own lab, so the two can be deployed side by side
+and each script reaches only its own containers. You still say `exec r1`: the
+script knows how its platform spells the name.
+
+Renaming a lab at *deploy* time is not offered. containerlab's `deploy --name`
+renames the lab but its `destroy` takes the name from the topology file whatever
+`--name` says, so a renamed lab cannot be taken down again — and the destroy
+reports success while leaving everything running. Naming the lab when it is
+generated has no such gap, and works the same way on all three platforms.
 
 The scripts are written executable, and each finds its own files, so they can be
 run from anywhere. What a lab tears down and collects is declared in the
