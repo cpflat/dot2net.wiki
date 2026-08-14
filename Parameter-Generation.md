@@ -86,6 +86,11 @@ The [`param_rule` section](YAML-Configuration#parameter-rules) allows defining c
 
 ### Two Modes
 
+**One value per object, or several.** A router has one AS number — that is
+distribute. A switch has one VLAN configuration per VLAN it carries, and a
+router one static route per destination — that is attach, which brings objects
+into being so that a template can be written once for one of them.
+
 | Mode | Description | Use Case |
 |------|-------------|----------|
 | `distribute` (default) | One value per object | Sequential numbering, unique IDs |
@@ -111,6 +116,10 @@ param_rule:
 ```
 
 ### Assignment Scope
+
+**What counts as "the same" thing, for the purpose of getting the same value.**
+Both ends of a link need one VLAN id between them, not two; everything on a
+shared segment needs the same one. Saying which is what `assign` does.
 
 | Assign | Behavior |
 |--------|----------|

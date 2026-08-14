@@ -105,6 +105,11 @@ they are.
 
 ### The hooks
 
+**A hook is a name a topology writes for, without naming a platform.** Write
+`startup` once and containerlab puts it in `exec:`, TiNET in `cmds:`, Kathara in
+`<device>.startup`. Without hooks, a topology that runs on three platforms would
+have to say the same thing three times, in three places, and keep them in step.
+
 | Hook | When | Where each platform puts it |
 |---|---|---|
 | `startup` | once the node is up | containerlab `exec:`, TiNET `cmds:`, Kathara `<device>.startup` |

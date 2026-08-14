@@ -49,7 +49,12 @@ global:
 
 ### Automatic Object Naming
 
-dot2net supports automatic naming for multiple object types using prefix-based naming schemes. This ensures consistent, predictable object names across your network configuration.
+**Names you do not have to write, and cannot get wrong.** An interface has to be
+called something, and the name has to match between the device's configuration
+and the platform's file. dot2net assigns it, so adding a link never means
+renumbering by hand — and never means two places disagreeing about `eth1`.
+Interfaces, connections and segments are named this way always; nodes only if
+you ask, since a node's name is usually worth choosing yourself.
 
 #### Supported Object Types
 
@@ -129,7 +134,10 @@ segmentclass:
 
 ### Files Configuration
 
-Define output files and their properties. For detailed explanation, see [File Output](File-Output).
+**Says what files exist and where each one goes.** A template produces text;
+this is what turns that text into a file at a path — inside the container, at
+the lab root, one per node or one for the whole lab. A config entry then names
+the file it writes to. See [File Output](File-Output) for the full set of fields.
 
 ```yaml
 file:
@@ -144,7 +152,12 @@ file:
 
 ### File Formats (FormatStyle)
 
-Define text formatting for generated files. dot2net uses a two-phase formatting approach:
+**Where the punctuation lives, so templates hold only content.** FRR wants a `!`
+between blocks, containerlab wants each command indented under a YAML list,
+TiNET wants them joined a third way. Written into the templates, that punctuation
+would be repeated in every one of them and would have to change everywhere at
+once. A format is named once and applied where blocks are made and where they
+are joined. See [FormatStyle Design](FormatStyle-Design).
 
 ```yaml
 format:
@@ -250,7 +263,11 @@ Step 4 - Wrap entire result:
 
 ### Layers Configuration
 
-Define protocol layers and IP policies:
+**Lets one topology carry more than one address family at a time.** A network
+running IPv4 and IPv6, or an overlay on top of an underlay, needs two
+independent sets of addresses over the same links. A layer is one such set, with
+its own pool and its own policy, and a template asks for the one it means. With
+a single layer there would be nothing to say which address a template wanted.
 
 ```yaml
 layer:
@@ -299,7 +316,11 @@ template:
 
 ### Management Layer
 
-Configure management network independent of main topology (optional):
+**For reaching a device without going through the network being tested.** A lab
+whose routing is broken is exactly the lab you need to log into, so the
+management addresses must not come out of the same pool as the topology's own.
+Optional: a lab that is only ever driven through its platform's `exec` does not
+need one.
 
 ```yaml
 mgmt_layer:
@@ -350,9 +371,15 @@ This creates an `eth0` management interface on each node, addressed from
 
 ### Parameter Rules
 
-Define automatic parameter assignment. The fields are summarised here; what each
-mode does, and how a rule interacts with the addresses dot2net assigns on its
-own, is [Parameter Generation](Parameter-Generation#user-defined-parameters-param_rule).
+**For values dot2net does not know about, assigned the way addresses are.** A
+VLAN id per segment, an AS number per group, a router id per node: each has to
+be unique, has to stay put when the graph changes around it, and would otherwise
+be typed into the DOT file by hand and kept unique by the author. A rule says
+where the values come from and what they are assigned per.
+
+The fields are summarised here; what each mode does, and how a rule interacts
+with the addresses dot2net assigns on its own, is
+[Parameter Generation](Parameter-Generation#user-defined-parameters-param_rule).
 
 ```yaml
 param_rule:
@@ -650,11 +677,22 @@ release.
 
 ## Class System
 
-dot2net uses a comprehensive class system to organize network objects and their configurations:
+A class is how you say something once and have it reach every object it applies
+to. Write the OSPF configuration for "a router" and every node labelled `router`
+gets it; add a router to the DOT file and it gets it too, with its own addresses
+filled in. Without classes there is nowhere to put configuration except on each
+object by name, which is the coupling topology-driven configuration exists to
+undo.
+
+There is one class per kind of object, because what you want to say differs by
+kind. The sections below say what each is for.
 
 ### NetworkClass Definition
 
-NetworkClass defines network-wide configuration:
+**Use it for something the lab has one of.** An inventory of every node, a
+summary of the addresses handed out, a platform's own deployment file — anything
+whose content comes from the network as a whole rather than from one device.
+It is the only class that can aggregate over every node and every group.
 
 ```yaml
 networkclass:
@@ -670,7 +708,10 @@ networkclass:
 
 ### NodeClass Definition
 
-NodeClass defines device types and their basic properties:
+**Use it for what a device is.** A router's routing configuration, the image it
+runs on, the files it needs — everything that follows from the role a device
+plays rather than from any one of its links. Most of what a topology writes ends
+up here.
 
 ```yaml
 nodeclass:
@@ -710,7 +751,10 @@ nodeclass:
 
 ### InterfaceClass Definition
 
-InterfaceClass defines interface types and behaviors:
+**Use it for what one end of a link needs.** An address, the OSPF line that
+names the interface, a VLAN mode — anything written once per interface and
+repeated for every interface a node has. A node template then aggregates them
+with `{{ .interfaces_<name> }}` instead of looping.
 
 ```yaml
 interfaceclass:
@@ -733,7 +777,10 @@ interfaceclass:
 
 ### ConnectionClass Definition
 
-ConnectionClass defines connection types and properties (new specification):
+**Use it when the two ends of a link have to agree.** A VLAN id, a link cost, a
+shared identifier: put it on the connection and both interfaces read it through
+`{{ .conn_<param> }}`, so the two ends cannot drift apart. Written on each
+interface separately, they can.
 
 ```yaml
 connectionclass:
@@ -755,7 +802,11 @@ connectionclass:
 
 ### SegmentClass Definition
 
-SegmentClass defines network segment configurations (new specification):
+**Use it when more than two interfaces share one medium.** A connection has two
+ends, so it cannot carry a value that everything on a switch must agree on — the
+VLAN id of a shared segment, say. A segment is what dot2net finds by following
+links through the switches between them, and a segment class is how you configure
+what it finds.
 
 ```yaml
 segmentclass:
@@ -782,7 +833,10 @@ segmentclass:
 
 ### GroupClass Definition
 
-GroupClass defines logical groupings (subnets, ASes, clusters):
+**Use it for something a set of nodes shares.** An AS number, an OSPF area, the
+machine a set of containers is deployed to. A group is drawn as a subgraph, and
+a group class configures it — including aggregating over its own members only,
+which is what makes a file per machine possible.
 
 ```yaml
 groupclass:
@@ -851,7 +905,12 @@ them into a file for whoever wires the machines together.
 
 ## Template Description Styles
 
-dot2net supports two template description styles for assembling configuration templates. For conceptual understanding of when to use each approach, see [Template System - Template Assembly Approaches](Template-System#template-assembly-approaches).
+**Two answers to the same question: how do the pieces of a file end up in the
+right order?** A device's configuration is written in pieces — one per
+interface, one per neighbor, one for the node itself — and something has to
+decide where each piece lands. Naming the place explicitly is one way; sorting
+them into groups is the other. Which to pick is
+[Template System — Template Assembly Approaches](Template-System#template-assembly-approaches).
 
 ### Overview: ConfigTemplate Coordination
 
@@ -872,7 +931,11 @@ ConfigTemplates can be coordinated in several ways:
 
 ### **Hierarchical Style (Standard)**
 
-**Default approach** with strict template relationship management:
+**Use it when you want to see, in the template, where the pieces go.** The
+enclosing template names the hole — `{{ .interfaces_ospf_net }}` — and the
+pieces fill it. What the file looks like is readable from the template alone,
+which is why it is the default. The cost is that the enclosing template has to
+know the names of the pieces.
 
 ```yaml
 config:
@@ -899,7 +962,11 @@ config:
 
 ### **Sort Style**
 
-**Alternative approach** using loose relationship management with **Group Templates + Sorter Templates**:
+**Use it when the pieces come from classes that do not know about each other.**
+A BGP configuration assembled from several unrelated classes has no single
+template that could name them all. Instead each piece says which group it
+belongs to and where it sorts within it, and the file is assembled from the
+groups. The order is no longer visible in one place — that is what you trade.
 
 #### Group Templates
 Accumulate configuration blocks for later processing:
@@ -941,7 +1008,11 @@ config:
 
 ### Named Templates (Hierarchical Mechanism)
 
-**Core mechanism** for template embedding relationships in Hierarchical style:
+**How a template refers to another object's output.** Give a config entry a
+`name`, and other objects can embed what it produced: `{{ .interfaces_<name> }}`
+for every interface of this node, `{{ .self_<name> }}` for another entry on the
+same object. This is what replaces a loop — the aggregation is the loop, and it
+is dot2net that runs it.
 
 ```yaml
 config:

@@ -39,6 +39,13 @@ type FormatStyle struct {
 
 ## Two-Phase Processing
 
+**Why two phases and not one:** the punctuation inside a block and the
+punctuation between blocks are different things, and a single pass cannot tell
+them apart. FRR ends a block with `!` but joins blocks with a newline;
+containerlab indents every line but joins with a comma. Applying one set of
+rules twice, or the wrong set at the wrong moment, is what produced the doubled
+formatting this design replaced.
+
 ### Format Phase
 
 The Format Phase processes a single config block (template output) and applies line-level and block-level formatting:

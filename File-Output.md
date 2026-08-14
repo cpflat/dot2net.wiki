@@ -37,6 +37,9 @@ file:
 
 ### FileDefinition Fields
 
+The fields answer three questions: what the file is called, where it ends up,
+and how it reaches the container.
+
 | Field | What it decides | Default |
 |---|---|---|
 | `name` | The name a config entry uses to say `file: <name>`. It is the output filename too, unless `name_prefix`/`name_suffix` build one | Required |
@@ -49,6 +52,12 @@ file:
 | `executable` | Write the file with the executable bit set. For a script that is meant to be run | `false` |
 
 ### Scope: what a file is generated for
+
+**Scope decides how many of this file there are, and what each one can see.** A
+device's own configuration is one per node; a platform's deployment file is one
+for the whole lab — unless the lab spans machines, in which case it is one per
+machine, holding that machine's nodes and nothing else. The aggregations follow
+from the scope: an object can only gather what it owns.
 
 | Scope | One file per | Aggregations it can use |
 |---|---|---|
