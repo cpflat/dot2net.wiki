@@ -140,6 +140,13 @@ digraph simple_network {
 
 ## Group Organization
 
+**A group is how a set of nodes shares something.** An AS number, an OSPF area, the
+machine a set of containers is deployed to — values that belong to the set rather
+than to any one node, and that a template reads with `{{ .group_<param> }}`. A group
+can also aggregate its own members only, which is what makes one output file per
+machine possible. What a group can carry is
+[GroupClass](YAML-Configuration#groupclass-definition).
+
 ### Subgraph (Cluster) Classification
 
 Organize related nodes using subgraphs:
@@ -450,7 +457,12 @@ template:
 
 #### Place Labels (Object References)
 
-Make objects referenceable by name using `@` notation within label attributes:
+**Use it to reach one particular device from every template.** A route server, a DNS
+server, a controller: every node's configuration needs its address, but the node is
+not adjacent to them, so `{{ .opp_* }}` cannot get there. A place label gives that
+one object a name, and any template can then read its parameters by that name.
+
+Written with `@` notation inside a label attribute:
 
 **DOT Definition:**
 ```dot
@@ -476,7 +488,12 @@ template:
 
 #### Meta Value Labels (Reference Aliases)
 
-Create alternative names pointing to existing references using `@alias=target` notation:
+**Use it to keep the choice of device out of the templates.** Templates say
+`{{ .target_ip_loopback }}`, and which node is `target` is decided in the DOT file.
+Point the alias somewhere else and every template follows, with nothing in the YAML
+to edit.
+
+Written as `@alias=target`:
 
 **DOT Definition:**
 ```dot
@@ -760,7 +777,11 @@ The basic approach handles most network topologies effectively.
 
 ## Multiple DOT File Input
 
-dot2net supports specifying **multiple DOT files** in a single command, enabling modular topology management and easier organization of complex networks.
+**Use it when one graph is really several.** A physical wiring diagram plus an overlay
+drawn on top of it; a core network kept apart from the edges that change often; a base
+topology plus the piece you are currently working on. Each stays a file of its own,
+and dot2net merges them into one graph — so the pieces can be edited, reviewed and
+reused separately without ever being pasted together by hand.
 
 ### Basic Usage
 

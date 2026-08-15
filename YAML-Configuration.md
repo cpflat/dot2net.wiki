@@ -1207,6 +1207,11 @@ template:
 
 ## Configuration Processing Flow
 
+**Read this when a template gets a value you did not expect.** The order below is
+what decides which parameters exist by the time your template runs, and a template
+that reads something assigned later than itself sees nothing. `depends` is how a
+config entry says it must come after another.
+
 ### 1. Parameter Assignment Order
 
 ```
@@ -1308,6 +1313,14 @@ digraph {
 This configuration demonstrates the complete workflow from class definition to cross-object references, showcasing dot2net's powerful template and parameter system.
 
 ## Advanced Object References
+
+**These exist so that "one line per neighbor" can be written as one line.** A BGP
+router needs a `neighbor` statement for each peer, and a template cannot loop. So
+dot2net makes an object per peer, the template is written for one of them, and the
+node gathers what they produced. Same for members of a class.
+
+Which to use: **neighbors** when the set is "whatever is on the other end of my
+links", **members** when it is "everything carrying this class".
 
 ### Neighbor References (Interface-only)
 

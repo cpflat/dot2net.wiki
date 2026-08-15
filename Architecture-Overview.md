@@ -23,11 +23,13 @@ dot2net/
 │   └── visual/              # Visualization features
 │       ├── data.go          # Graph data structures for visualization
 │       └── dot.go           # DOT output generation for visual command
-└── mod/                     # Platform-specific modules
+└── mod/                     # Modules
     ├── builtin/             # Built-in format definitions
+    ├── assert/              # Checks the expectations a topology states
     ├── frr/                 # FRRouting support
     ├── containerlab/        # Containerlab support
-    └── tinet/               # TiNET support
+    ├── tinet/               # TiNET support
+    └── kathara/             # Kathara support
 ```
 
 ## Processing Flow

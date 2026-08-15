@@ -44,6 +44,11 @@ Connection parameters → SegmentClass coordination
 2. **Specialize gradually**: Add device-specific, interface-specific details
 3. **Coordinate related objects**: Use segments for VLAN management, groups for areas
 
+**Where to put a value** follows from how many objects have to agree on it. One
+device: the node class. One end of a link: the interface class. Both ends: the
+connection class, so they cannot drift apart. Everything on a shared medium: the
+segment class. A set of devices: the group class.
+
 ## Automatic Parameter Management
 
 ### Parameter Assignment Strategy
@@ -241,20 +246,30 @@ share one file.
 
 ## Common design patterns
 
-**Hub-and-spoke networks:**
-- Use virtual hub nodes for IP address coordination
-- Apply consistent InterfaceClass to spoke connections
-- Leverage SegmentClass for spoke-side VLAN management
+Each of these has a topology in the repository that does it. Reading the one
+nearest to what you want is faster than assembling it from the pieces.
 
-**Hierarchical data center:**
-- Separate spine/leaf device roles with NodeClass
-- Use ConnectionClass for uplink/downlink differentiation
-- Apply ParameterRule with `assign: segment` for VLAN consistency
+**Spine and leaf** — roles on the node class, and interfaces named per direction.
+See `topologies/basic_clos`.
 
-**Multi-protocol environments:**
-- Define separate layers for IPv4, IPv6, MPLS
-- Use `layers` attribute in InterfaceClass for protocol-specific configuration
-- Coordinate parameter assignment across protocols
+**Something to reach from everywhere** (a route server, a controller): a
+[place label](DOT-File-Syntax#place-labels-object-references) names it, and every
+template reads its parameters by that name — no adjacency needed.
+See `topologies/basic_bgp`.
+
+**A shared medium several devices sit on**: draw the switch as a node the platform
+provides rather than deploys, and configure what forms around it with a segment
+class. See `example/switching`.
+
+**One value per segment** (a VLAN id): `param_rule` with `assign: segment`.
+See `example/vlan_multihost`, which also shows the multi-host machinery.
+
+**More than one address family over the same links**: a layer each, and templates
+that name the layer they mean. See `topologies/bgp_evpn_vxlan_topo1`.
+
+**A lab larger than one machine**: `topologies/ospf_multihost` is the one to copy;
+`topologies/aggregate_crossing` shows what a segment reaching across machines costs
+and how the count is brought down.
 
 ## Error Prevention and Troubleshooting
 
