@@ -34,6 +34,22 @@ The pair you write, taken together, is what this documentation calls a
 ### **Writing a topology well**
 - [Best Practices](Best-Practices) - How to design a topology, what multi-host asks of it, and what to do when something is wrong
 
+## 📂 Topologies you can run
+
+**The repository ships 19 working topologies, and reading the one nearest to what
+you want is usually faster than assembling it from the pages above.** Each is a pair
+of input files with the output dot2net should produce for it, checked on every build.
+
+- **[`topologies/`](https://github.com/cpflat/dot2net/tree/master/topologies)** — 13
+  networks worth deploying: the FRR topotests, the TiNET examples, and dot2net's own.
+  Start with `ospf_simple`; `ospf_multihost` is the one to copy for a lab spanning
+  machines
+- **[`example/`](https://github.com/cpflat/dot2net/tree/master/example)** — 6 small
+  topologies, each showing what one piece of the notation does
+
+Each directory's readme says what every topology is for, and which platforms it
+generates for.
+
 ## 🔧 Developer Documentation
 
 - [Architecture Overview](Architecture-Overview) - Packages, the path from DOT to generated files, and the module system's place in it

@@ -168,6 +168,46 @@ sudo kathara lclean
 
 ---
 
+## Step 5: Change the network
+
+This is the part worth doing, because it is the whole claim. Add a fourth router to
+`input.dot` — one node and one link:
+
+```dot
+digraph {
+    r1 [xlabel="router"];
+    r2 [xlabel="router"];
+    r3 [xlabel="router"];
+    r4 [xlabel="router"];        // added
+
+    r1 -> r2 [dir="none"];
+    r2 -> r3 [dir="none"];
+    r3 -> r4 [dir="none"];       // added
+}
+```
+
+**Do not touch `input.yaml`.** Generate again:
+
+```bash
+../dot2net build -c ./input.yaml ./input.dot
+```
+
+`r4/` now exists, with its own FRR configuration. `r3` has a second interface, an
+address on it, and an OSPF `network` line for the new segment. `topo.yaml` and
+`spec.yaml` carry the new node and the new link. Nothing had to be renumbered, and
+nothing in the configuration had to be told that the network grew.
+
+Compare that with doing it by hand: a new `r4` block in `topo.yaml`, a new directory
+with three files in it, an address chosen so as not to collide, and an edit to `r3`
+because its neighbour set changed. Four places, and only the last one is easy to
+forget.
+
+`input.yaml` never knew how many routers there were. That is what makes a graph
+twenty times the size work the same way — see
+[Try a larger, real topology](https://github.com/cpflat/dot2net/blob/master/tutorial/readme.md).
+
+---
+
 ## Understanding dot2net Files
 
 ### Input Files
