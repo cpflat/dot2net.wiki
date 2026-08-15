@@ -81,7 +81,7 @@ connectionclass:               connectionclass:
 You do not have to find them by reading. **A class that sets `virtual: true`
 without also naming a `deploy` is an error**, so a topology written for 0.7.x
 stops on the first one and tells you what to write instead. The error is a
-migration aid and will be removed in a later release; until then, saying which
+migration aid and is removed in 0.9.0; until then, saying which
 one you mean is required.
 
 Choose `deploy: logical` rather than `none` for a connection that is not wired by
