@@ -65,7 +65,8 @@ See [Command Reference](Command-Reference#entry-point-scripts).
 
 ## Required Parameters
 
-Each non-virtual node must have this parameter defined:
+Each node TiNET deploys must have this parameter defined (a node with
+`deploy: none` has none to run, and a `deploy: platform` node is a bridge):
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|

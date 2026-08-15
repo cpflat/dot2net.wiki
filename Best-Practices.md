@@ -85,10 +85,11 @@ segment class. A set of devices: the group class.
 - Apply different IP policies per layer
 - Enable multi-protocol configurations on same physical topology
 
-**Leverage virtual nodes for complex topologies:**
+**Leverage nodes that are not deployed (`deploy: none`) for complex topologies:**
 - Model logical centralized services (BGP route reflectors, DHCP servers)
 - Simplify IP address assignment for hub-and-spoke patterns
-- Exclude virtual components from final deployment (`virtual: true`)
+- Exclude components from the deployment while keeping them in the model
+  (`deploy: none`)
 
 ### Configuration Template Organization
 

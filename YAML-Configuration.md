@@ -581,29 +581,61 @@ module_config:
 | `<module>.generate_scripts` | Write an entry point script (`containerlab.sh`, `tinet.sh`, `kathara.sh`) that deploys, destroys, collects and execs. See [Command Reference](Command-Reference#entry-point-scripts). |
 | `kathara.mount_dirs` | Directories inside a device that dot2net supplies entirely. See [Module: Kathara](Module-Kathara). |
 
-### `virtual`: what is not deployed
+### `deploy` and `virtual`: what is there, and what is written
 
-`virtual: true` says the object shapes the topology without being deployed. What
-that means depends on what carries it, and each is decided on its own:
+Two questions get asked about every object, and they are asked separately.
 
-| On a | What it means |
+**`deploy` — what is this object materialised as?** The values a class may choose
+from are the forms that kind of object can take:
+
+| On a | Values |
 |---|---|
-| **node class** | Nothing is deployed for the node — and no link to it is either, since there is nothing to connect. It still holds parameters and still shapes the topology, which is what makes it useful for laying out addresses. `deploy: none` is the fuller spelling |
-| **interface class** | The interface is not written into the platform's file. **It does not remove the link it sits on** — whether a link is emitted follows from the connection, not from this |
-| **connection class** | The connection is not written as a link. This is what a shared medium modelled without a real link uses |
+| **node class** | `container` (the default: a container of its own) · `platform` (a facility the platform provides itself, such as a bridge) · `none` |
+| **interface class** | `link` (an end of wiring the platform lays) · `logical` (a device the node's own configuration builds — a bridge, a dummy, a VRF) · `none` |
+| **connection class** | `link` (a wire the platform lays) · `logical` (a tunnel or overlay the configuration builds, reaching the same two ends without any wiring) · `none` |
+| **group class** | none of them: `deploy` does not exist on a group. A group is a scope, and neither the platform nor the configuration puts anything in place for one |
 
-> **Changed in 0.8.0.** A virtual interface used to take its connection with it,
-> so marking an interface virtual silently removed the link. It no longer does.
-> A topology that relied on that gets the link — say it on the connection
-> instead.
+A node has no `logical` because configuration runs *inside* a node, and there is
+nothing further in for it to build the node from. An interface and a connection
+have one platform form rather than two, because the only way a platform puts
+wiring in place is by laying a link.
+
+An interface takes the form of the connection it sits on, so the usual case needs
+nothing written. Write it on an interface class for an interface that has no
+connection to take it from.
+
+**`virtual: true` — do not write this object's configuration.** That is all it
+says. It means the same thing on all four kinds of class, and it says nothing
+about whether the object is there: a node marked virtual still gets its
+container, and an interface marked virtual is still wired.
+
+> **Changed in 0.8.0, and it is a breaking change.** `virtual: true` used to mean
+> "not deployed" as well. It no longer does — write `deploy: none` for that.
+> Until this migration is over, a class that sets `virtual: true` without also
+> naming a `deploy` is rejected with an error, so a topology written for 0.7.x
+> stops rather than coming up in a shape you did not ask for. See
+> [Upgrading to 0.8.0](Upgrading-to-0.8).
+
+The two combine, which is what the single flag could not express:
+
+```yaml
+nodeclass:
+  - name: stock_image
+    deploy: container     # started like any other node
+    virtual: true         # but dot2net writes no configuration into it
+
+connectionclass:
+  - name: vxlan
+    deploy: logical       # the platform lays no wire; the configuration builds it
+```
 
 Whether a platform is told to make a link is a property of the template that
-writes it (`required_link`), not of `virtual`. See
+writes it (`required_link`), and that template is written only where the
+connection is a `link`. See
 [ConfigTemplate Field Reference](Template-System#configtemplate-field-reference).
 
 `virtual: false` claims nothing at all, which is how the boolean has always
-behaved: it does not override a class that says `deploy: none`. Writing both
-`virtual: true` and a `deploy` that contradicts it is an error.
+behaved. `deploy` is the way to say something out loud and have it win.
 
 ### When several classes apply to one object
 
@@ -741,7 +773,6 @@ nodeclass:
   - `platform` - something the platform provides rather than deploys: a bridge
     on containerlab, a `switches:` entry on TiNET, a collision domain on Kathara
   - `none` - nothing. The node shapes the topology and is not deployed
-  - `virtual: true` is the older spelling of `deploy: none` and still works
 - `values` - Default parameter values
 - `interface_policy` - IP assignment policies for interfaces
 - `params` - Parameter rules for automatic assignment
@@ -769,6 +800,10 @@ interfaceclass:
 ```
 
 **Key attributes:**
+- `deploy` - What the interface is materialised as: `link` (an end of wiring the
+  platform lays), `logical` (a device the node's own configuration builds), or
+  `none`. Left out, it follows the connection the interface sits on, which is
+  what you want unless the interface has no connection
 - `layers` - Specify which protocol layers this class applies to
 - `priority` - Control processing order within groups
 - `group` - Accumulate configuration blocks for later merging
@@ -796,6 +831,9 @@ connectionclass:
 ```
 
 **Key attributes:**
+- `deploy` - What the connection is materialised as: `link` (the default: a wire
+  the platform lays), `logical` (a tunnel or overlay the configuration builds,
+  reaching the same two ends without any wiring), or `none`
 - `prefix` - Automatic naming prefix (generates names like `vlan_trunk0`, `vlan_trunk1`)
 - `params` - Parameter rules for automatic value assignment
 - Connection templates use `{{ .name }}` for self-reference
@@ -841,7 +879,7 @@ which is what makes a file per machine possible.
 ```yaml
 groupclass:
   - name: backbone_area
-    virtual: false  # a group that shapes parameters without being deployed
+    virtual: false  # claims nothing; a group is never deployed anyway
     params: [ospf_area_id]  # Parameter rules for automatic assignment
     values:
       area_type: "backbone"
@@ -854,7 +892,8 @@ groupclass:
 ```
 
 **Key attributes:**
-- `virtual` - Exclude from final output if true
+- `virtual` - Do not write this group's own configuration. A group has no
+  `deploy`: nothing is ever put in place for one
 - `params` - Parameter rules for automatic assignment
 - `values` - Default parameter values
 - `boundary_crossing_connection_class` - A connection class for the links that

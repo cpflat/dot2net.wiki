@@ -77,8 +77,8 @@ do by accident, and a name that matches nothing is nearly always a misspelling.
 
 | | Why |
 |---|---|
-| **Interfaces named by the topology** | Kathara derives an interface's name from its index in `lab.conf`, so a device's interfaces are `eth0`, `eth1`, ... An interface class asking for another prefix is rejected. |
-| **A hole in a device's interface indexes** | Kathara rejects the lab. dot2net names the case rather than emitting it. |
+| **Interfaces named by the topology** | Kathara derives an interface's name from its index in `lab.conf`, so the interfaces it lists are `eth0`, `eth1`, ... One named anything else is rejected. This applies only to the interfaces Kathara puts there — those with `deploy: link`. A device the node's own configuration builds (`deploy: logical`: a bridge, a tunnel end) never gets a line in `lab.conf`, so Kathara has no say in its name and the topology keeps whatever it chose. |
+| **A hole in a device's interface indexes** | Kathara rejects the lab. Automatic naming hands the numbers to the wired interfaces first, so it cannot leave one; a hole means the topology named its interfaces itself and skipped a number. |
 | **Device names outside `[a-z0-9_]{1,30}`** | Kathara's own rule, checked here so the message can name the topology's node. |
 | **Nodes placed on more than one machine** | A `lab.conf` describes one machine. A topology declaring `worker` groups is rejected. |
 

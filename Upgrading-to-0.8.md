@@ -50,15 +50,48 @@ member on the far side.
 **What to do:** nothing, unless the old shape was wanted:
 `global.aggregate_crossing_links: false`.
 
-## `virtual` on an interface no longer takes its link with it
+## `virtual` no longer means "not deployed"
 
-`virtual: true` used to mean "leave this out of the output" and to reach the
-connection as well, so an interface marked virtual silently removed the link it
-sat on. It now says what it says: the interface is not deployed, and whether a
-link is emitted follows from whether a platform is being told to make one.
+One flag used to answer two questions — *is this object there?* and *does
+dot2net write its configuration?* — and a topology could not answer them
+separately. In 0.8.0 they are two settings:
 
-**What to do:** a topology that used `virtual` on an interface to drop a link
-gets the link. If the link should not exist, say so on the connection.
+- **`deploy`** says what the object is materialised as. On a node,
+  `container` (the default) · `platform` · `none`. On an interface or a
+  connection, `link` · `logical` · `none`.
+- **`virtual: true`** says only that this object's own configuration is not
+  written. It means the same thing on every kind of class, and it no longer has
+  any bearing on whether the object is deployed.
+
+**What to do:** replace `virtual: true` with `deploy: none` wherever it meant
+"this is not deployed" — which is what it meant on a node, and what it usually
+meant on an interface or a connection.
+
+```yaml
+# 0.7.x                        # 0.8.0
+nodeclass:                     nodeclass:
+  - name: vrouter                - name: vrouter
+    virtual: true                  deploy: none
+
+connectionclass:               connectionclass:
+  - name: v                      - name: v
+    virtual: true                  deploy: logical   # a tunnel the configuration builds
+```
+
+You do not have to find them by reading. **A class that sets `virtual: true`
+without also naming a `deploy` is an error**, so a topology written for 0.7.x
+stops on the first one and tells you what to write instead. The error is a
+migration aid and will be removed in a later release; until then, saying which
+one you mean is required.
+
+Choose `deploy: logical` rather than `none` for a connection that is not wired by
+the platform but is built by the configuration running on the nodes — a VXLAN
+overlay or a GRE tunnel. Its endpoints are real devices and still get their
+configuration; only the wiring is absent.
+
+`deploy: none` and `virtual` can now also be combined, which the single flag
+could not express: `deploy: container` with `virtual: true` is a node that starts
+like any other and that dot2net writes no configuration into.
 
 ## Mistakes that used to be quiet are now errors
 

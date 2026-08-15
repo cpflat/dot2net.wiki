@@ -466,10 +466,18 @@ type ParsedLabels struct {
     valueLabels     map[string]string
     metaValueLabels map[string]string
     Classes         []ObjectClass
-    virtual         bool
+    virtual         bool   // this object's own configuration is withheld
+    deploy          string // what the object is materialised as; "" for a group
 }
 ```
-Provides: `ClassLabels`, `PlaceLabels`, `ValueLabels`, `HasClass`, `GetClasses`, `IsVirtual`, etc.
+Provides: `ClassLabels`, `PlaceLabels`, `ValueLabels`, `HasClass`, `GetClasses`, `IsVirtual`,
+`DeployForm`, `IsMaterialised`, etc.
+
+The two fields answer different questions and are set independently: `virtual`
+comes straight from the classes, while `deploy` is resolved once every class has
+been applied, by `resolveDeployForms`, which also propagates it — a connection
+reaching a node nobody deploys is not materialised either, and neither is an
+interface on it.
 
 **memberReference** (`pkg/types/object.go:301`):
 ```go
