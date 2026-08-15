@@ -24,10 +24,10 @@ The default interface prefix is `eth`, where it used to be `net`.
 what a Linux container calls its interfaces and the only prefix Kathara accepts,
 so this is the one name every platform agrees on.
 
-## containerlab nodes get no management network
+## containerlab nodes get no management network by default
 
-Generated nodes carry `network-mode: none`. A lab has only the links its
-topology describes.
+Generated nodes carry `network-mode: none`, so a lab has only the links its
+topology describes. The management network is now opt-in rather than gone.
 
 **What to do:** if the lab relied on `clab exec`, the `clab-*` container names,
 or reachability through the management network, put it back:
@@ -104,13 +104,20 @@ like any other and that dot2net writes no configuration into.
 **What to do:** run `dot2net build` and fix what it names. Each message says
 what is wrong and how to write it instead.
 
-## The Kathara startup file
+## A `file:` entry for `<device>.startup` now collides with the Kathara module
 
-0.7.0 documented writing `<device>.startup` yourself, with `name_suffix:
-.startup` and `output: root`. The Kathara module owns that file now.
+Two things share the word `startup`, and it matters which one you have:
 
-**What to do:** if the topology declared it, drop the declaration and write a
-`startup` template instead — the same one containerlab and TiNET already read:
+- the **file** `<device>.startup`, which Kathara runs inside the device
+- the **config template** named `startup`, whose lines fill that file
+
+0.7.0 documented declaring the file yourself — a `file:` entry with
+`name_suffix: .startup` and `output: root`. The Kathara module declares it now,
+so a topology that still does gets two definitions writing one file, which is an
+error.
+
+**What to do:** delete the `file:` entry. Keep the commands, in a config template
+named `startup`:
 
 ```yaml
 nodeclass:
@@ -121,8 +128,10 @@ nodeclass:
           - "ip link set lo up"
 ```
 
-The old declaration still works on its own; it collides once the Kathara module
-is loaded, and dot2net says which two definitions collided.
+That template is the one containerlab puts in `exec:` and TiNET in `cmds:`, so it
+is written once and runs on all three. A topology that never loads the Kathara
+module keeps working either way; the collision appears when the module is added,
+and dot2net names both definitions.
 
 ## See Also
 
