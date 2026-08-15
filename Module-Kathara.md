@@ -80,7 +80,23 @@ do by accident, and a name that matches nothing is nearly always a misspelling.
 | **Interfaces named by the topology** | Kathara derives an interface's name from its index in `lab.conf`, so the interfaces it lists are `eth0`, `eth1`, ... One named anything else is rejected. This applies only to the interfaces Kathara puts there — those with `deploy: link`. A device the node's own configuration builds (`deploy: logical`: a bridge, a tunnel end) never gets a line in `lab.conf`, so Kathara has no say in its name and the topology keeps whatever it chose. |
 | **A hole in a device's interface indexes** | Kathara rejects the lab. Automatic naming hands the numbers to the wired interfaces first, so it cannot leave one; a hole means the topology named its interfaces itself and skipped a number. |
 | **Device names outside `[a-z0-9_]{1,30}`** | Kathara's own rule, checked here so the message can name the topology's node. |
-| **Nodes placed on more than one machine** | A `lab.conf` describes one machine. A topology declaring `worker` groups is rejected. |
+
+## A lab across machines needs Kathara's bridge plugin
+
+A topology declaring `worker` groups gets a `lab.conf` per machine, the same as
+containerlab and TiNET. Joining the machines is a step outside the lab, and on
+Kathara it needs one change to Kathara's own settings.
+
+**Kathara builds a collision domain with a VDE driver by default**
+(`network_plugin: kathara/katharanp_vde`), and a VDE domain puts no bridge on the
+host — so there is nothing on the machine for a VXLAN, or any other cross-machine
+link, to attach to. Setting `network_plugin` to `kathara/katharanp` builds
+collision domains as Linux bridges instead, which appear on the host as
+`kt-<id>` and can be joined the way containerlab's bridges are.
+
+This is Kathara's setting, not something dot2net writes: nothing in the generated
+files chooses a plugin, and a lab on a single machine runs on either. Verified on
+a two-machine lab.
 
 ## Required Parameters
 

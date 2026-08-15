@@ -107,16 +107,16 @@ segment class. A set of devices: the group class.
 
 A lab larger than one machine is still drawn once. Mark the machines as
 subgraphs of the `worker` group class and dot2net writes one deployment file per
-machine — containerlab's `topo.yaml`, TiNET's `spec.yaml` — works out which
-links leave a machine, and replaces a shared segment that reaches across with a
-bridge on each side.
+machine — containerlab's `topo.yaml`, TiNET's `spec.yaml`, Kathara's `lab.conf`
+— works out which links leave a machine, and replaces a shared segment that
+reaches across with a bridge on each side.
 
 - **Draw the segment you mean, once.** Splitting it by hand is what
   `aggregate_crossing_links` does for you, and it costs one link leaving a
   machine instead of one per member on the far side — each of which costs a VLAN
   from a finite pool
-- **The links between machines are yours to make.** Neither platform's file
-  describes anything outside its own machine, so neither can create them;
+- **The links between machines are yours to make.** No platform's file
+  describes anything outside its own machine, so none of them can create them;
   `boundary_crossing_connection_class` is what marks them, so a template can
   configure the ends that sit on either side
 - **Copy `topologies/ospf_multihost`** rather than starting from scratch
