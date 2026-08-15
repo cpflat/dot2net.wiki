@@ -967,7 +967,7 @@ right order?** A device's configuration is written in pieces — one per
 interface, one per neighbor, one for the node itself — and something has to
 decide where each piece lands. Naming the place explicitly is one way; sorting
 them into groups is the other. Which to pick is
-[Template System — Template assembly](Template-System#template-assembly).
+[Template Assembly](Template-Assembly).
 
 ### Overview: ConfigTemplate Coordination
 

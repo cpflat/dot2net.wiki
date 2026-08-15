@@ -19,7 +19,8 @@ The pair you write, taken together, is what this documentation calls a
 ### **Core Specification**
 - [DOT File Syntax](DOT-File-Syntax) - The network structure (the graph), written in DOT language
 - [YAML Configuration](YAML-Configuration) - Configuration templates and class system
-- [Template System](Template-System) - Template syntax and variables, how blocks are assembled, and the fields of a config entry
+- [Template System](Template-System) - Writing one config block: syntax, what it can read, and one block per neighbor or class member
+- [Template Assembly](Template-Assembly) - Putting the blocks together into a file, and getting the file written
 - [Parameter Generation](Parameter-Generation) - IP assignment, param_rule, and Value class
 - [File Output](File-Output) - File generation and output location control
 - [Command Reference](Command-Reference) - Complete CLI reference
