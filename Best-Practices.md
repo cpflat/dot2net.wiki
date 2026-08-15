@@ -262,7 +262,8 @@ provides rather than deploys, and configure what forms around it with a segment
 class. See `example/switching`.
 
 **One value per segment** (a VLAN id): `param_rule` with `assign: segment`.
-See `example/vlan_multihost`, which also shows the multi-host machinery.
+See `example/param_share`, where the value assigned per segment is then read from
+both ends of every link on it.
 
 **More than one address family over the same links**: a layer each, and templates
 that name the layer they mean. See `topologies/bgp_evpn_vxlan_topo1`.

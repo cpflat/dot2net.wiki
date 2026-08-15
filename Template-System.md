@@ -1541,28 +1541,40 @@ interfaceclass:
 - `{{ .opp_ip_addr }}` - Opposite interface IP
 - `{{ .opp_group_as }}` - Opposite node's group AS number
 
-### VLAN Multi-Host Configuration
+### One value, read from both ends
 
-From `example/vlan_multihost/input.yaml`:
+From `example/param_share/input.yaml`. A rule assigns a VLAN id per segment and a
+name per connection; an interface asks for both and reads them as its own:
 
 ```yaml
-connectionclass:
-  - name: vlan_trunk
-    prefix: "vlan_trunk"
-    params: [vlan_id]
+param_rule:
+  - name: vlan
+    assign: segment      # everything on one medium gets the same value
+    layer: ip
+    min: 100
+    max: 1001
+  - name: cname
+    assign: connection   # both ends of one link get the same value
 
 interfaceclass:
-  - name: trunk
+  - name: default
+    params: [vlan, cname]
     config:
-      - name: frr_cmds
+      - group: params.txt
         template:
-          - "int {{ .name }}"
-          - "ip addr {{ .ip_addr }}/{{ .ip_plen }}"
-          - "# VLAN: {{ .conn_vlan_id }}, Connection: {{ .conn_name }}"
+          - "connection name {{ .cname }} for vlan {{ .vlan }} ({{ .node_name }}.{{ .name }})"
+```
+
+Both interfaces of a link produce the same `cname`, and every interface on a segment
+the same `vlan` — without either end being told what the other got:
+
+```
+connection name conn0 for vlan 100 (r1.eth0)
+connection name conn0 for vlan 100 (r2.eth0)
 ```
 
 **Key features:**
-- `{{ .conn_vlan_id }}` - VLAN ID from connection class
-- `{{ .conn_name }}` - Connection name with prefix
+- `params:` — what this class asks to be given
+- `{{ .node_name }}` — the parent node, through the `node_` prefix
 
 This template system provides the foundation for dot2net's flexible and powerful configuration generation capabilities, enabling complex network configurations through simple, reusable templates.
