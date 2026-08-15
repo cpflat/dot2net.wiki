@@ -89,7 +89,7 @@ the platform but is built by the configuration running on the nodes — a VXLAN
 overlay or a GRE tunnel. Its endpoints are real devices and still get their
 configuration; only the wiring is absent.
 
-`deploy: none` and `virtual` can now also be combined, which the single flag
+`deploy` and `virtual` can now also be combined, which the single flag
 could not express: `deploy: container` with `virtual: true` is a node that starts
 like any other and that dot2net writes no configuration into.
 

@@ -159,7 +159,7 @@ topology can ask for.
 | **Where startup commands go** | `exec:` | `cmds:` | `<device>.startup` |
 | **Are commands run through a shell** | **no** — the line is split into words, so `&&`, pipes and redirection do not work | **no** | **yes** — the startup file is a shell script |
 | **Management network** | attached by default, **off in dot2net's output** unless asked for | none | none |
-| **Interface names** | dot2net's own | dot2net's own | **`ethN` only**, derived from the index in `lab.conf` |
+| **Interface names** | dot2net's own | dot2net's own | **`ethN` only** for the interfaces it lists (`deploy: link`), derived from their index in `lab.conf`. A device the node builds for itself keeps the topology's name |
 | **A shared medium** | a bridge node | a `switches:` entry | a collision domain, which has no line of its own |
 | **More than one machine** | one topology file per machine | one spec file per machine | one `lab.conf` per machine, in a directory of its own. Joining the machines needs Kathara's bridge plugin — see [Module: Kathara](Module-Kathara#a-lab-across-machines-needs-katharas-bridge-plugin) |
 | **A place to describe tests** | none | a `test:` section in `spec.yaml`, which dot2net does not write yet | `ltest` was removed in 3.8.0, replaced by the separate kathara-lab-checker |

@@ -583,7 +583,18 @@ module_config:
 
 ### `deploy` and `virtual`: what is there, and what is written
 
-Two questions get asked about every object, and they are asked separately.
+**Not everything you draw is a container, and not everything you draw is wired.**
+Four things a topology regularly needs, and what each is written as:
+
+| You want | Write |
+|---|---|
+| A switch the platform provides — a Linux or OVS bridge, not a container of yours | `deploy: platform` on the node class |
+| A node that exists only to shape the addressing, deployed nowhere | `deploy: none` on the node class |
+| A VXLAN overlay or a GRE tunnel: two ends that are real, with no wire between them | `deploy: logical` on the connection class — see `topologies/bgp_evpn_vxlan_topo1` |
+| A node or an interface that is deployed like any other, but whose configuration you write yourself elsewhere | `virtual: true` |
+
+The first three answer one question and the last answers another, and the two are
+asked separately.
 
 **`deploy` — what is this object materialised as?** The values a class may choose
 from are the forms that kind of object can take:
@@ -601,8 +612,12 @@ have one platform form rather than two, because the only way a platform puts
 wiring in place is by laying a link.
 
 An interface takes the form of the connection it sits on, so the usual case needs
-nothing written. Write it on an interface class for an interface that has no
-connection to take it from.
+nothing written, and writing one that disagrees with the connection is an error:
+an end of a wire is there because the wire is. Write it on an interface class for
+an interface that has **no** connection to take it from — one the platform
+supplies without an edge ever being drawn, such as a management interface, is a
+`link`, which is also what an interface with no connection and no class falls
+back to.
 
 **`virtual: true` — do not write this object's configuration.** That is all it
 says. It means the same thing on all four kinds of class, and it says nothing
@@ -925,18 +940,21 @@ graph {
 
 What follows from naming it:
 
-- **containerlab writes one `topo.yaml` per machine**, and TiNET one `spec.yaml`.
-  Each holds the nodes of that machine and the links it can wire itself; a link
-  that leaves a machine appears in neither, since neither file describes
-  anything outside its own machine
+- **Each platform writes one deployment file per machine** — containerlab a
+  `topo.yaml`, TiNET a `spec.yaml`, Kathara a `lab.conf` in a directory of its
+  own. Each holds the nodes of that machine and the links it can wire itself; a
+  link that leaves a machine appears in none of them, since no such file
+  describes anything outside its own machine
 - **A node in two `worker` groups is rejected** — it cannot be in two places
 - **A shared segment reaching across machines is replaced with one bridge per
   machine**, linked to each other, so the segment costs one link leaving a
   machine instead of one per member on the far side. Each such link costs a VLAN
   from a finite pool, which is what makes the difference worth having.
   `global.aggregate_crossing_links: false` turns it off
-- **Kathara cannot express this at all** and says so: a `lab.conf` describes one
-  machine
+- **On Kathara, joining the machines needs its bridge plugin.** Its default
+  collision domain driver puts no bridge on the host, so there is nothing for a
+  cross-machine link to attach to — see
+  [Module: Kathara](Module-Kathara#a-lab-across-machines-needs-katharas-bridge-plugin)
 
 The links that leave a machine are yours to make — that is what
 `boundary_crossing_connection_class` is for. `topologies/ospf_multihost` writes
