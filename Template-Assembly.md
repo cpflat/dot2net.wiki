@@ -9,25 +9,9 @@ order FRR accepts.
 Writing one of those pieces is [Template System](Template-System). This page is
 the next step: putting them together, and getting the result into a file.
 
-## The two ways
+## Hierarchical and sort
 
 There are two, and the choice is about **who decides where a block lands**:
-
-| | Who decides the position | Reach for it when |
-|---|---|---|
-| **Hierarchical** | the parent template, by naming the block where it wants it | the file has a shape — sections in a fixed order, blocks that must sit inside one of them |
-| **Sort** | the blocks themselves, by naming a group they belong to | the file is a list, and what matters is that everything of one kind ends up together |
-
-They compose: a node template can name an aggregated group in one place and
-embed a specific block in another. Most real topologies do both.
-
-**A device's configuration is written in pieces and has to come out as one
-file.** The address lines belong to the interfaces, the OSPF section belongs to
-the node, the `network` statements belong to whichever interfaces the topology
-marked — and `frr.conf` has to hold all of it, in an order FRR accepts.
-
-There are two ways to put the pieces together, and the choice is about **who
-decides where a block lands**:
 
 | | Who decides the position | Reach for it when |
 |---|---|---|
@@ -125,7 +109,7 @@ Hierarchical templates use specific syntax patterns for embedding other template
 ```
 - Collects templates from child objects
 - Automatically merges all matching templates
-- Uses object-specific FileFormat for merging
+- Uses object-specific FormatStyle for merging
 
 **Object Type Prefixes:**
 - `interfaces_` - Collects from all interfaces of parent object
@@ -137,7 +121,7 @@ Hierarchical templates use specific syntax patterns for embedding other template
 **Template Resolution Process:**
 1. **Self-templates**: Resolved first within same object
 2. **Child templates**: Collected from related objects
-3. **Format application**: FileFormat applied during merge
+3. **Format application**: FormatStyle applied during merge
 4. **Final embedding**: Result embedded at specified position
 
 ### Template Definition Requirements
@@ -168,7 +152,7 @@ config:
 - Use `name:` when templates need to be referenced in Hierarchical assembly
 - Use `group:` only for Sort assembly where templates are collected and merged
 
-## One block per interface, gathered by the node
+### Aggregation: one block per interface, gathered by the node
 
 The interface class writes the block for **one** interface, and says it only applies
 where the VLAN id exists. The node's template gathers them all.
@@ -271,9 +255,8 @@ nodeclass:
 
 **Template merging behavior:**
 - `{{ .self_template_name }}`: Embeds same-object template at exact position
-- `{{ .interfaces_template_name }}`: Merges all interface template results using the specified FileFormat
+- `{{ .interfaces_template_name }}`: Merges all interface template results using the specified FormatStyle
 
-**File output mechanism:**
 ## File output
 
 Both approaches produce text. **Neither of them writes anything.** What puts text
@@ -430,7 +413,9 @@ nodeclass:
 
 This demonstrates how **Sort collection** (interface configs) can be **embedded within Hierarchical structure** (main config), and conversely how **Hierarchical assembly** (interface structure) can **contribute to Sort groups** for node-level aggregation.
 
-For detailed configuration syntax and implementation examples, see [YAML Configuration - Template Types](YAML-Configuration#template-description-styles). For template merging and FileFormat details, see [YAML Configuration - File Formats](YAML-Configuration#file-formats-formatstyle).
+The punctuation between blocks — the `!` FRR wants, the indentation containerlab
+wants — is not written here: it belongs to the file's
+[FormatStyle](FormatStyle-Design).
 
 ## See Also
 

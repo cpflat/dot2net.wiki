@@ -786,7 +786,7 @@ and which file it reaches — is a question of its own:
 
 ## Advanced template features
 
-### 1. Output that appears only sometimes
+### `required_params`: output that appears only sometimes
 
 Two blocks, each written for a parameter that not every node has. `required_params`
 decides whether each one is produced; the template itself never asks.
@@ -810,7 +810,7 @@ nodeclass:
 A class does the same thing when the condition is a role rather than a value: give
 the routers that speak BGP a `bgp_router` class and put the block there.
 
-### 2. Complex Parameter Composition
+### Composing a value from several parameters
 
 ```yaml
 interfaceclass:
