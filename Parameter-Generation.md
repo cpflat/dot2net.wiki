@@ -37,7 +37,7 @@ Then, network prefixes are assigned to segments from the IP policy pool:
 ```yaml
 layer:
   - name: ip
-    ip_policy:
+    policy:
       - name: default
         range: 192.168.0.0/16
         prefix: 24           # Each segment gets a /24 block
@@ -51,12 +51,24 @@ Within each segment, individual IP addresses are assigned to interfaces:
 
 #### ValueLabel Reservation
 
-When IP addresses or networks are specified via ValueLabel in DOT:
+**Use it when an address has to be a particular one** — a peer that something
+outside the lab is configured to reach, or an address that appears in a document you
+are reproducing. Everything else is still assigned around what you fixed.
+
+A value label names the parameter and its value. The parameter is the one the layer
+generates, so a layer called `ip` reserves with `ip_net` and `ip_addr`:
 
 ```dot
-r1 -- r2 [ip="192.168.100.0/24"]     // Reserve network for this segment
-r1 [eth0:ip="192.168.100.1"]          // Reserve specific IP for interface
+// the segment's prefix, on the edge
+r1 -> r2 [dir="none", class="ip_net=10.9.0.0/24"];
+
+// one end's address, on that end's label
+r1 -> r2 [dir="none", class="ip_net=10.9.0.0/24", taillabel="ip_addr=10.9.0.77"];
 ```
+
+The reserved address has to fall inside the segment's prefix; dot2net says
+`inconsistent specification of ip address` if it does not. `example/address_reservation`
+reserves a prefix per link this way.
 
 - **Network reservation**: The segment uses the specified prefix instead of auto-allocation
 - **Address reservation**: The specified address is reserved; other interfaces in the segment avoid it
@@ -64,13 +76,19 @@ r1 [eth0:ip="192.168.100.1"]          // Reserve specific IP for interface
 
 #### Generated Parameters
 
-| Parameter | Description | Example |
-|-----------|-------------|---------|
-| `ipv4_addr` | Interface IP address | `192.168.1.1` |
-| `ipv4_plen` | Prefix length | `24` |
-| `ipv4_network` | Network address | `192.168.1.0/24` |
+**The prefix is the layer's name.** A layer called `ip` gives `ip_addr`; call it
+`ipv4` and the same parameters arrive as `ipv4_addr`. There is no fixed `ipv4_`
+or `ipv6_` — the name is yours to choose, and the parameters follow it.
 
-For IPv6 layers, parameters use `ipv6_` prefix.
+| Parameter | Description | Example (layer named `ip`) |
+|-----------|-------------|---------|
+| `<layer>_addr` | Interface IP address | `ip_addr` = `192.168.1.1` |
+| `<layer>_plen` | Prefix length | `ip_plen` = `24` |
+| `<layer>_net` | Network address | `ip_net` = `192.168.1.0/24` |
+| `<layer>_loopback` | Node's loopback address | `ip_loopback` = `10.0.255.1` |
+
+`dot2net params` prints the real names for a topology, which is the reliable way to
+check them.
 
 See [Template System - Namespace](Template-System#what-is-a-namespace) for accessing these in templates.
 

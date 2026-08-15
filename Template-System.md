@@ -7,7 +7,12 @@ This page provides comprehensive documentation of dot2net's template system, inc
 dot2net uses **Go's standard `text/template` engine** to generate configuration files from network models. The template system enables dynamic configuration generation based on network topology, automatic parameter assignment, and cross-object relationships.
 
 **Key Features:**
-- **Go template syntax**: Full support for `{{ }}` expressions, conditionals, and loops
+- **Go template syntax** for `{{ }}` expressions. Not for `if` and `range`, though: a
+  parameter that is missing is an error, not an empty value, so a conditional fails on
+  exactly the objects it was written for. dot2net answers both needs another way —
+  [aggregation](YAML-Configuration#named-templates-hierarchical-mechanism) in place of a loop,
+  [`required_params`](YAML-Configuration#conditional-template-output-required_params)
+  in place of a conditional
 - **Cross-object references**: Access parameters from related network objects
 - **Parameter inheritance**: Automatic propagation of parameters between objects
 - **Template types**: Support for named, group, and sorter templates
@@ -338,7 +343,6 @@ config:
     template:
       - "hostname {{ .name }}"
       - "ip address {{ .ip_addr }}/{{ .ip_plen }}"
-      - "{{ if .loopback }}loopback {{ .ip_loopback }}{{ end }}"
 ```
 
 ### Variable Access Patterns
@@ -353,18 +357,34 @@ config:
 
 **Conditional rendering:**
 ```go
-{{ if .loopback }}
+{{ if .loopback }}          {{/* does not work - see below */}}
 loopback {{ .ip_loopback }}
 {{ end }}
 ```
 
-**Loop iteration:**
-```go
-{{ range .interfaces }}
-interface {{ .name }}
-  ip address {{ .ip_addr }}/{{ .ip_plen }}
-{{ end }}
-```
+**`if` and `range` do not work here, and the reason is worth knowing.**
+
+Every parameter is a string, and a parameter that was never set is *missing*, not
+empty. A template that reads a missing key fails the build:
+
+    map has no entry for key "loopback"
+
+So `{{ if .loopback }}` builds on a node that has a loopback and **fails on the node
+that does not** — the one case a conditional exists for. And `{{ range .interfaces }}`
+fails always: there is no list to walk, only strings.
+
+What to write instead:
+
+| Instead of | Write |
+|---|---|
+| a loop over an object's children | an [aggregation](YAML-Configuration#named-templates-hierarchical-mechanism): `{{ .interfaces_<name> }}` gathers what every interface produced |
+| a conditional on a parameter | [`required_params`](YAML-Configuration#conditional-template-output-required_params) on the config entry — the whole block is skipped when the parameter is absent |
+| a conditional on a role | a class. Objects that carry it get the block; objects that do not, do not |
+
+This is not a limitation dot2net works around — it is what
+[deterministic templating](Basic-Concepts#core-architecture) means. A template that
+cannot branch produces the same text for the same object every time, and what varies
+is decided by the model rather than by logic embedded in the text.
 
 
 ## Passing `{{ }}` through to another tool
@@ -627,17 +647,20 @@ neighbors:
       - name: bgp_ipv6_neighbor
 ```
 
-#### 3. **Conditional Member References**
+#### 3. **Members that only sometimes contribute**
+
+A member that should produce nothing unless a parameter is set says so with
+`required_params`. The whole block is skipped when the parameter is absent — which
+a conditional could not do, since reading a missing parameter fails the build.
 
 ```yaml
 classmembers:
   - interface: advertised_routes
     config:
       - name: route_advertisement
+        required_params: [m_advertise]
         template:
-          - "{{ if .m_advertise }}"
           - "  network {{ .m_ipv4_net }}"
-          - "{{ end }}"
 ```
 
 #### 4. **Combine with Group Templates**
@@ -918,10 +941,12 @@ nodeclass:
         sort_group: "ospf_interfaces"
         template:
           - "router ospf"
-          - "{{ range .ospf_interfaces }}"
-          - "{{ . }}"
-          - "{{ end }}"
 ```
+
+The blocks collected in `ospf_interfaces` are merged after this one by the sort
+style itself — there is nothing to walk and no loop to write. That is the whole
+point of the style: the template says what it contributes, and the assembly is
+dot2net's job.
 
 ### Choosing the Right Approach
 
@@ -1122,38 +1147,51 @@ For detailed configuration syntax and implementation examples, see [YAML Configu
 
 ## Advanced Template Features
 
-### 1. Conditional Configuration
+### 1. Output that appears only sometimes
+
+Two blocks, each written for a parameter that not every node has. `required_params`
+decides whether each one is produced; the template itself never asks.
 
 ```yaml
 nodeclass:
   - name: router
     config:
-      - name: routing_config
+      - name: ospf_config
+        required_params: [group_ospf_enabled]
         template:
-          - "{{ if .group_ospf_enabled }}"
           - "router ospf"
           - "router-id {{ .ip_loopback }}"
-          - "{{ end }}"
-          - "{{ if .group_bgp_enabled }}"
+      - name: bgp_config
+        required_params: [group_as]
+        template:
           - "router bgp {{ .group_as }}"
           - "bgp router-id {{ .ip_loopback }}"
-          - "{{ end }}"
 ```
 
-### 2. Dynamic Interface Processing
+A class does the same thing when the condition is a role rather than a value: give
+the routers that speak BGP a `bgp_router` class and put the block there.
+
+### 2. One block per interface, gathered by the node
+
+The interface class writes the block for **one** interface, and says it only applies
+where the VLAN id exists. The node's template gathers them all.
 
 ```yaml
+interfaceclass:
+  - name: access_port
+    config:
+      - name: vlan_entry
+        required_params: [conn_vlan_id]
+        template:
+          - "vlan {{ .conn_vlan_id }}"
+          - "name VLAN_{{ .conn_vlan_id }}"
+
 nodeclass:
   - name: switch
     config:
       - name: vlan_config
         template:
-          - "{{ range .interfaces }}"
-          - "{{ if .conn_vlan_id }}"
-          - "vlan {{ .conn_vlan_id }}"
-          - "name VLAN_{{ .conn_vlan_id }}"
-          - "{{ end }}"
-          - "{{ end }}"
+          - "{{ .interfaces_vlan_entry }}"
 ```
 
 ### 3. Complex Parameter Composition
@@ -1167,10 +1205,11 @@ interfaceclass:
           - "router bgp {{ .node_group_as }}"
           - "neighbor {{ .opp_ip_addr }} remote-as {{ .opp_node_group_as }}"
           - "neighbor {{ .opp_ip_addr }} description {{ .opp_node_name }}_{{ .opp_name }}"
-          - "{{ if eq .node_group_as .opp_node_group_as }}"
-          - "neighbor {{ .opp_ip_addr }} next-hop-self"
-          - "{{ end }}"
 ```
+
+The line that should appear only for an iBGP session belongs in a class of its own —
+one attached to the interfaces whose two ends share an AS. Comparing the two values in
+the template would put the decision in the text, where dot2net cannot see it.
 
 ## ConfigTemplate Field Reference
 
@@ -1341,18 +1380,20 @@ nodeclass:
         sort_group: "interface_configs"
 ```
 
-### 5. **Handle Conditional Logic Gracefully**
+### 5. **Let `required_params` decide, not the template**
 
 ```yaml
-# Use clear conditional structures
 - name: routing_protocols
+  required_params: [group_ospf_area]
   template:
-    - "{{ if .group_ospf_area }}"
     - "router ospf"
     - "router-id {{ .ip_loopback }}"
-    - "network {{ .ip_network }} area {{ .group_ospf_area }}"
-    - "{{ end }}"
+    - "network {{ .ip_net }} area {{ .group_ospf_area }}"
 ```
+
+The block is produced for nodes in a group that has an OSPF area, and not produced
+for the others. Written as `{{ if .group_ospf_area }}`, it would instead fail the
+build for the others.
 
 ## Common Patterns
 
@@ -1377,19 +1418,21 @@ nodeclass:
 
 ### 2. **Containerlab Integration Pattern**
 
+**You do not write this one.** The containerlab module produces `topo.yaml`,
+including the bind list, from the files your topology declares — see
+[Module: Containerlab](Module-Containerlab). It is shown here because the shape is
+worth recognising: the list of binds is an aggregation the module assembles, not a
+loop in a template.
+
 ```yaml
-nodeclass:
-  - name: containerlab_node
-    config:
+# what the module's own template looks like, in outline
       - name: clab_topo
         template:
           - "{{ .name }}:"
           - "  kind: {{ .kind }}"
           - "  image: {{ .image }}"
           - "  binds:"
-          - "{{ range .binds }}"
-          - "  - {{ . }}"
-          - "{{ end }}"
+          - "{{ .values_clab_bind_entry }}"    # one entry per file, gathered
 ```
 
 ### 3. **VLAN Configuration Pattern**
