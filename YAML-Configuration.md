@@ -581,7 +581,7 @@ module_config:
 | `<module>.generate_scripts` | Write an entry point script (`containerlab.sh`, `tinet.sh`, `kathara.sh`) that deploys, destroys, collects and execs. See [Command Reference](Command-Reference#entry-point-scripts). |
 | `kathara.mount_dirs` | Directories inside a device that dot2net supplies entirely. See [Module: Kathara](Module-Kathara). |
 
-### `deploy` and `virtual`: what is there, and what is written
+### `deploy` and `virtual`
 
 **Not everything you draw is a container, and not everything you draw is wired.**
 Four things a topology regularly needs, and what each is written as:
@@ -954,7 +954,7 @@ What follows from naming it:
 - **On Kathara, joining the machines needs its bridge plugin.** Its default
   collision domain driver puts no bridge on the host, so there is nothing for a
   cross-machine link to attach to — see
-  [Module: Kathara](Module-Kathara#a-lab-across-machines-needs-katharas-bridge-plugin)
+  [Module: Kathara](Module-Kathara#a-lab-across-machines-network_plugin)
 
 The links that leave a machine are yours to make — that is what
 `boundary_crossing_connection_class` is for. `topologies/ospf_multihost` writes
@@ -967,7 +967,7 @@ right order?** A device's configuration is written in pieces — one per
 interface, one per neighbor, one for the node itself — and something has to
 decide where each piece lands. Naming the place explicitly is one way; sorting
 them into groups is the other. Which to pick is
-[Template System — Many small blocks, one file](Template-System#many-small-blocks-one-file).
+[Template System — Template assembly](Template-System#template-assembly).
 
 ### Overview: ConfigTemplate Coordination
 

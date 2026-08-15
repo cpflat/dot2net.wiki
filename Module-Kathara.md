@@ -81,7 +81,7 @@ do by accident, and a name that matches nothing is nearly always a misspelling.
 | **A hole in a device's interface indexes** | Kathara rejects the lab. Automatic naming hands the numbers to the wired interfaces first, so it cannot leave one; a hole means the topology named its interfaces itself and skipped a number. |
 | **Device names outside `[a-z0-9_]{1,30}`** | Kathara's own rule, checked here so the message can name the topology's node. |
 
-## A lab across machines needs Kathara's bridge plugin
+## A lab across machines: `network_plugin`
 
 A topology declaring `worker` groups gets a `lab.conf` per machine, the same as
 containerlab and TiNET. Joining the machines is a step outside the lab, and on

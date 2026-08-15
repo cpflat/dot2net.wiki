@@ -23,10 +23,10 @@ Both needs are answered another way, and both are worth knowing before you start
 |---|---|
 | The same block for every interface of a node, gathered into one place | [aggregation](YAML-Configuration#named-templates-hierarchical-mechanism) — `{{ .interfaces_<name> }}` |
 | A block that appears only for the objects that have something to say | [`required_params`](YAML-Configuration#conditional-template-output-required_params) |
-| A value from a neighbouring object, not this one | a [cross-object prefix](#the-prefixes-in-one-table) — `{{ .node_* }}`, `{{ .conn_* }}`, `{{ .opp_* }}` |
-| One block per neighbour, or per member of a class | [neighbor and member objects](#one-line-per-neighbour-referential-objects) |
+| A value from a neighbouring object, not this one | a [cross-object prefix](#namespace-prefix-reference) — `{{ .node_* }}`, `{{ .conn_* }}`, `{{ .opp_* }}` |
+| One block per neighbour, or per member of a class | [neighbor and member objects](#referential-objects-neighbors-and-members) |
 
-## What a template can see: the namespace
+## Namespace
 
 Every object — node, interface, connection, group — carries a set of named
 values, and a template attached to that object can read any of them. That set is
@@ -39,7 +39,7 @@ It holds four kinds of thing:
 - **the objects it touches** — `{{ .opp_ip_addr }}` (the far end), `{{ .conn_vlan_id }}` (the connection)
 - **objects generated for it** — `{{ .n_node_as }}` (a neighbour), `{{ .m_ipv4_net }}` (a class member)
 
-### Do not guess what is in it: `dot2net params`
+### Namespace inspection with `dot2net params`
 
 Rather than writing a name and finding out at build time whether it exists, ask.
 [`dot2net params`](Command-Reference#params---list-available-parameters) prints
@@ -49,14 +49,14 @@ Draft, run `dot2net params`, write against what it printed, then `dot2net build`
 Filtering options are in the
 [Command Reference](Command-Reference#params---list-available-parameters).
 
-## Where the values come from
+## Object parameters and namespace formation
 
 A namespace is built in two stages: first each object collects what is its own,
 then it gains what its neighbours have. Reading them in that order is the fastest
 way to predict what a template can use — and to know **which file to edit** when
 a value you want is missing.
 
-### Stage 1: what an object holds by itself
+### Stage 1: an object's own parameters
 
 Five sources, and each is somewhere different:
 
@@ -243,7 +243,7 @@ param_rule:
 {{ .region }}        // YAML: User-defined region (e.g., "us-west")
 ```
 
-### Stage 2: what an object gains from the objects around it
+### Stage 2: cross-object parameters
 
 **Most configuration needs a value the object does not own.** An address on an
 interface needs the prefix length the segment agreed on; a BGP session needs the
@@ -252,7 +252,7 @@ given. Writing those by hand is what topology-driven configuration exists to
 avoid, so dot2net puts them in the namespace too, under a prefix that says where
 each came from.
 
-#### The prefixes, and what each is for
+#### Namespace prefixes
 
 **Direct Relationships (always available):**
 - **Interface → Node**: `node_` prefix accesses parent node parameters
@@ -350,9 +350,9 @@ interface:r1.eth0
 
 This rich namespace enables the BGP interface template to access all necessary information for complete neighbor configuration.
 
-## Writing the template itself
+## Template syntax
 
-### The whole of the syntax
+### Basic syntax
 
 There is very little to learn: text, with `{{ .name }}` where a value goes.
 
@@ -449,7 +449,7 @@ source file through as it is. See
 > depends on the author noticing. `delimiters` and `raw` exist because escaping
 > by hand is easy to get wrong.
 
-## One line per neighbour: referential objects
+## Referential objects: neighbors and members
 
 **Some configuration has one line per other device, and you do not know how many
 there are.** A BGP section needs a `neighbor` line for each peer; a static route
@@ -469,7 +469,7 @@ namespace plus the found object's values under the prefix. Both produce nothing
 when nothing is found, so a router with no peers writes no `neighbor` lines
 rather than an empty section.
 
-### Neighbor: one block per adjacent interface
+### Neighbor objects
 
 Adjacency is per layer, so a topology carrying IPv4 and IPv6 on the same wires
 counts them separately.
@@ -512,7 +512,7 @@ interfaceclass:
 
 **Result**: For each `to_stub` interface, generates static routes pointing to neighbor stub networks.
 
-### Member: one block per object carrying a class
+### Member objects
 
 Where a neighbor follows the wires, a member follows a **class**: it finds every
 object that carries the named one, whether or not it is next to the writer. That
@@ -756,7 +756,7 @@ interfaceclass:
           - "description {{ .conn_name }} (VLAN {{ .conn_vlan_id }})"
 ```
 
-## The prefixes, in one table
+## Namespace prefix reference
 
 When a template needs a value it does not own, the prefix says where to look. The
 whole vocabulary:
@@ -769,14 +769,14 @@ whole vocabulary:
 | `{{ .opp_* }}` | the interface at the far end |
 | `{{ .opp_node_* }}` | the node at the far end |
 | `{{ .group_* }}` | a group the object belongs to — an AS number, an OSPF area |
-| `{{ .n_* }}` | a [neighbour](#neighbor-one-block-per-adjacent-interface), inside its block |
-| `{{ .m_* }}` | a [class member](#member-one-block-per-object-carrying-a-class), inside its block |
+| `{{ .n_* }}` | a [neighbour](#neighbor-objects), inside its block |
+| `{{ .m_* }}` | a [class member](#member-objects), inside its block |
 
 Values reach an object before it is asked for them: a group's parameters are
 there for its nodes, a node's for its interfaces, and a connection's for both of
 its ends. Nothing has to be passed along by hand.
 
-## Many small blocks, one file
+## Template assembly
 
 **A device's configuration is written in pieces and has to come out as one
 file.** The address lines belong to the interfaces, the OSPF section belongs to
@@ -794,7 +794,7 @@ decides where a block lands**:
 They compose: a node template can name an aggregated group in one place and
 embed a specific block in another. Most real topologies do both.
 
-### Hierarchical: the parent says where each block goes
+### Hierarchical assembly
 
 A template names the blocks it wants, at the point it wants them, so the file's
 shape lives in one readable place and the order is fixed by construction rather
@@ -925,7 +925,7 @@ config:
 - Use `name:` when templates need to be referenced in Hierarchical assembly
 - Use `group:` only for Sort assembly where templates are collected and merged
 
-### Sort: the blocks say which pile they belong to
+### Sort assembly
 
 Each block names a group, and everything in that group is gathered and ordered by
 priority. Nothing has to know how many contributors there are, which is what
@@ -960,7 +960,7 @@ style itself — there is nothing to walk and no loop to write. That is the whol
 point of the style: the template says what it contributes, and the assembly is
 dot2net's job.
 
-### Which one
+### Choosing between hierarchical and sort
 
 Ask what fixes the order. If it is the file's format — this section before that
 one, this line inside that block — the parent knows it, so name the blocks from
@@ -974,7 +974,7 @@ what matters is that they all arrive, let them name a group: **sort**.
 | Reads well when | the file has a shape | the file has a list |
 | When it goes wrong | a block is in the wrong place, visibly | a block is missing from a pile, quietly |
 
-### Using both
+### Hybrid assembly
 
 Most files need both, and they nest without ceremony: a parent names the groups
 it wants, and the contributors fill them.
@@ -1008,7 +1008,7 @@ nodeclass:
 - `{{ .interfaces_template_name }}`: Merges all interface template results using the specified FileFormat
 
 **File output mechanism:**
-### Assembling is not writing: a block still needs a file to land in
+### File output
 
 Both approaches produce text. **Neither of them writes anything.** What puts text
 on disk is a config entry naming a `file:`, on the node or the network — so a
@@ -1053,7 +1053,7 @@ nodeclass:
         template: ["{{ .self_collected_config }}"]
 ```
 
-### Both directions
+### Cross-approach template usage
 
 The two mix either way round: an aggregated group can be embedded at a chosen
 point, and a block that was placed by a parent can also contribute to a pile.
@@ -1166,7 +1166,7 @@ This demonstrates how **Sort collection** (interface configs) can be **embedded 
 
 For detailed configuration syntax and implementation examples, see [YAML Configuration - Template Types](YAML-Configuration#template-description-styles). For template merging and FileFormat details, see [YAML Configuration - File Formats](YAML-Configuration#file-formats-formatstyle).
 
-## Three things that come up once a topology grows
+## Advanced template features
 
 ### 1. Output that appears only sometimes
 
@@ -1285,11 +1285,11 @@ config:
 | `depends` | Names of blocks on the same object that must be rendered first |
 | `blocks.before` / `blocks.after` | Place this block before or after named blocks in the file |
 | `priority` | Order among blocks of the same group. Smaller comes first |
-| `style` / `sort_group` / `group` | See [Many small blocks, one file](#many-small-blocks-one-file) |
+| `style` / `sort_group` / `group` | See [Template assembly](#template-assembly) |
 | `format` / `formats` | The FormatStyle applied when the block is registered in a namespace |
 | `assembly_format` / `assembly_formats` | The FormatStyle applied when blocks are assembled into a file |
 
-## Every variable, by object
+## Template variable reference
 
 What follows is the full list, for looking things up. `dot2net params` on your own
 topology is the better answer while writing — these are what exists in principle,
@@ -1343,7 +1343,7 @@ not what exists in yours.
 | `{{ .m_ipv4_net }}` | Member network | `192.168.1.0/24` |
 | `{{ .m_<param> }}` | Any member parameter | `{{ .m_advertise }}` |
 
-## Habits worth having
+## Best practices
 
 ### 1. Look the parameters up rather than remembering them
 
@@ -1420,7 +1420,7 @@ The block is produced for nodes in a group that has an OSPF area, and not produc
 for the others. Written as `{{ if .group_ospf_area }}`, it would instead fail the
 build for the others.
 
-## Whole shapes to copy
+## Common patterns
 
 Three configurations that come up constantly, written out end to end. Copying one
 of these is usually faster than assembling it from the pieces above.
@@ -1481,7 +1481,7 @@ interfaceclass:
           - "description VLAN_{{ .conn_vlan_id }}_{{ .conn_name }}"
 ```
 
-## When the build stops
+## Troubleshooting templates
 
 Every message below names the object and the template it came from, so the first
 move is always to read the whole line rather than the first half.
@@ -1541,7 +1541,7 @@ move is always to read the whole line rather than the first half.
 - Ensure layer specification matches actual network connections
 - Confirm that referential objects have proper class assignments
 
-## The same thing, in topologies you can run
+## Examples from real topologies
 
 These are not written for this page: they are the shipped topologies, and
 `dot2net build` in their directory produces the output described.

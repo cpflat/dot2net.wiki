@@ -90,13 +90,13 @@ or `ipv6_` — the name is yours to choose, and the parameters follow it.
 `dot2net params` prints the real names for a topology, which is the reliable way to
 check them.
 
-See [Template System - Namespace](Template-System#what-a-template-can-see-the-namespace) for accessing these in templates.
+See [Template System - Namespace](Template-System#namespace) for accessing these in templates.
 
 ### Cross-Object References
 
 Related object parameters are accessible via prefixes (`node_`, `conn_`, `opp_`, etc.).
 
-See [Template System - Namespace](Template-System#what-a-template-can-see-the-namespace) for details.
+See [Template System - Namespace](Template-System#namespace) for details.
 
 ## User-defined Parameters (param_rule)
 
