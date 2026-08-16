@@ -37,7 +37,7 @@ The pair you write, taken together, is what this documentation calls a
 
 ## 📂 Topologies you can run
 
-**The repository ships 18 working topologies, and reading the one nearest to what
+**The repository ships 19 working topologies, and reading the one nearest to what
 you want is usually faster than assembling it from the pages above.** Each is a pair
 of input files with the output dot2net should produce for it, checked on every build.
 
@@ -45,7 +45,7 @@ of input files with the output dot2net should produce for it, checked on every b
   networks worth deploying: the FRR topotests, the TiNET examples, and dot2net's own.
   Start with `ospf_simple`; `ospf_multihost` is the one to copy for a lab spanning
   machines
-- **[`example/`](https://github.com/cpflat/dot2net/tree/master/example)** — 5 small
+- **[`example/`](https://github.com/cpflat/dot2net/tree/master/example)** — 6 small
   topologies, each showing what one piece of the notation does
 
 Each directory's readme says what every topology is for, and which platforms it

@@ -591,6 +591,10 @@ Four things a topology regularly needs, and what each is written as:
 | A switch the platform provides — a Linux or OVS bridge, not a container of yours | `deploy: platform` on the node class |
 | A node that exists only to shape the addressing, deployed nowhere | `deploy: none` on the node class — and no wire is laid to it either, since nothing reaches an end that is not there |
 | A VXLAN overlay or a GRE tunnel: two ends that are real, with no wire between them | `deploy: logical` on the connection class — see `topologies/bgp_evpn_vxlan_topo1` |
+
+`example/deploy_and_virtual` is all four in one small topology, with the
+generated files beside it: a site where the LAN is the platform's, the upstream
+router is someone else's, and an appliance arrives configured.
 | A node or an interface that is deployed like any other, but whose configuration you write yourself elsewhere | `virtual: true` |
 
 The first three answer one question and the last answers another, and the two are

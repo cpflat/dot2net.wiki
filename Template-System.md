@@ -796,6 +796,10 @@ nodeclass:
       - name: attach_entry
         template: ["{{ .group_inter_ip }} {{ .name }}"]
 
+file:
+  - name: attach.txt
+    scope: group        # one per machine
+
 groupclass:
   - name: worker
     config:
@@ -908,7 +912,6 @@ config:
 | `neighbor_node` / `neighbor_nodes` | Only when the neighbour is of these classes |
 | `required_params` | Only when every named parameter exists and is not empty. This is how a section is left out without an `if` in the template |
 | `required_link` | Only where the connection is `deploy: link` — wiring the platform actually lays. Written on the templates that ask a platform to make a link, so that a connection built by the configuration instead (a tunnel, an overlay) produces no wiring for the platform to do. Works on interface-scoped and connection-scoped templates alike, since both describe the same wire |
-| `empty` | Produce an empty file or block rather than nothing when the conditions are not met |
 
 ### How it is combined
 
