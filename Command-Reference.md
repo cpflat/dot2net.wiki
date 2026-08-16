@@ -457,6 +457,15 @@ to the platform — see [Machine-side hooks](#machine-side-hooks) below. Anythin
 you write after `deploy` is passed on to the platform's own
 command — `sudo ./containerlab.sh deploy --network lab7 --ipv4-subnet 172.29.7.0/24`
 places that lab's management network, which is how several labs run side by side.
+
+**Give `--ipv6-subnet` whenever you give `--ipv4-subnet`.** containerlab's
+`destroy` takes no network flags, so it works against the network the topology
+names; a lab deployed onto a network of its own still holds the *default* IPv6
+range unless you moved that too, and the collision stops every later containerlab
+command — including the `destroy` that would clear it. The lab then has to be
+taken apart with `docker rm` and `docker network rm`.
+
+
 TiNET brings a lab up in two commands, so its script has nowhere to put an extra
 argument and says so rather than dropping it.
 
