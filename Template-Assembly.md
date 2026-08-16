@@ -99,7 +99,7 @@ Hierarchical templates use specific syntax patterns for embedding other template
 - Embeds templates defined in the same class using `name:` attribute
 - Maintains exact positioning control
 - Enables modular template composition
-- **Important**: Template must be defined with `name:` (not `group:`) to be referenceable
+- **Important**: a template is referenceable only if it was defined with `name:`
 
 **Child Object Embedding:**
 ```yaml
@@ -150,7 +150,27 @@ config:
 
 **Key distinction:**
 - Use `name:` when templates need to be referenced in Hierarchical assembly
-- Use `group:` only for Sort assembly where templates are collected and merged
+- Use `group:` when templates are collected and merged by Sort assembly
+
+**They are not alternatives — one template may carry both.** `name:` and
+`group:` are two ways of *consuming* a block, not two kinds of block: the
+template is rendered once, and what it produces is both available under
+`{{ .self_<name> }}` / `{{ .interfaces_<name> }}` and gathered into the group.
+Write both when the same text belongs in two places.
+
+```yaml
+interfaceclass:
+  - name: default
+    config:
+      - name: addr             # embedded where the node asks for it by name
+        group: summary.txt     # and collected into the summary file as well
+        template:
+          - "{{ .name }} {{ .ip_addr }}/{{ .ip_plen }}"
+```
+
+Each destination gets the block once. It appears twice in one file only if that
+file asks for it twice — by embedding `{{ .interfaces_addr }}` in the very
+template that sorts the group.
 
 ### Aggregation: one block per interface, gathered by the node
 
