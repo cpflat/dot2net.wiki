@@ -80,10 +80,14 @@ nodeclass:
 ```
 
 This writes `setup-bridges.sh` beside the generated `topo.yaml`, holding one
-line per bridge.
+line per bridge. **The entry script runs it on `deploy` and deletes the same
+bridges on `destroy`**, so a lab that needs bridges comes up from the generated
+files with nothing done by hand. Running `containerlab deploy` yourself skips
+that step, and containerlab then refuses to deploy — its check for a named
+bridge runs before any stage, so nothing inside the lab can make one.
+
 A lab whose bridges are provisioned some other way — Ansible, sudo rules, a
-different OVS database — leaves the `use:` line out and gets no script. The
-entry script deletes them again when the lab is destroyed.
+different OVS database — leaves the `use:` line out and gets no script.
 
 ## One topology file per machine
 

@@ -453,6 +453,15 @@ you quoted stay quoted: `vtysh -c "show ip ospf neighbor"` arrives as two
 arguments, not five. The platforms' own exec commands take the whole command as
 one string, which loses that.
 
+`deploy` makes the bridges the topology names before handing over to the
+platform: containerlab refuses to deploy while a bridge its topology names does
+not exist, and its check runs before any stage, so nothing inside the lab can
+create one. Anything you write after `deploy` is passed on to the platform's own
+command — `sudo ./containerlab.sh deploy --network lab7 --ipv4-subnet 172.29.7.0/24`
+places that lab's management network, which is how several labs run side by side.
+TiNET brings a lab up in two commands, so its script has nowhere to put an extra
+argument and says so rather than dropping it.
+
 `destroy` takes the lab down in four steps:
 
 1. the lab's `teardown` commands, run inside each node while it is still up
