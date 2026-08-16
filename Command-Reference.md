@@ -458,12 +458,14 @@ you write after `deploy` is passed on to the platform's own
 command — `sudo ./containerlab.sh deploy --network lab7 --ipv4-subnet 172.29.7.0/24`
 places that lab's management network, which is how several labs run side by side.
 
-**Give `--ipv6-subnet` whenever you give `--ipv4-subnet`.** containerlab's
-`destroy` takes no network flags, so it works against the network the topology
-names; a lab deployed onto a network of its own still holds the *default* IPv6
-range unless you moved that too, and the collision stops every later containerlab
-command — including the `destroy` that would clear it. The lab then has to be
-taken apart with `docker rm` and `docker network rm`.
+**The management network is the one thing to leave alone if you can.**
+containerlab's `destroy` takes no network flags at all, so whatever you place at
+deploy time, destroy runs without knowing it — an asymmetry no amount of care at
+deploy time removes. The sharp edge: give `--ipv4-subnet` without
+`--ipv6-subnet` and the lab's own network keeps the *default* IPv6 range, which
+then collides with every later containerlab command, `destroy` included. The lab
+has to be taken apart with `docker rm` and `docker network rm`. If you do place
+the network, place both families.
 
 
 TiNET brings a lab up in two commands, so its script has nowhere to put an extra
@@ -507,10 +509,22 @@ nodeclass:
           - "ip link del {{ .name }}-tap"
 ```
 
+`worker_destroy` here undoes what `worker_deploy` made, which is what makes the
+pair safe to write. **A machine's own equipment is not the lab's to remove** — a
+lab that attaches itself to an interface that was there before it should detach
+from it, not delete it. The machine outlives the lab.
+
 Each machine runs what its own nodes asked for, so a lab spanning machines does
 not run one machine's commands on another. A block that fails is named the way
 every other step is, and `deploy` stops rather than bringing up a lab whose
 machine is not ready.
+
+Within one hook, what a class pulled in with `use:` writes runs **before** what
+the topology writes — the same order every hook uses, so a topology's commands
+run on ground a module has prepared. That order does not flip for
+`worker_destroy`: if the module takes something down that your own cleanup
+touches, write the cleanup so that it does not mind (`ovs-vsctl --if-exists`,
+and so on).
 
 `worker` is the same word the [`worker` group class](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class)
 uses: the machine a lab is deployed onto.
