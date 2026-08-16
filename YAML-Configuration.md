@@ -1158,12 +1158,11 @@ nodeclass:
 - Module-provided templates that depend on user-defined parameters
 - Avoiding if-statements in templates for cleaner, declarative configuration
 
-**Comparison with template if-statements:**
-
-| Approach | Pros | Cons |
-|----------|------|------|
-| `required_params` | Declarative, no template logic | Block-level only |
-| `{{ if .param }}` | Fine-grained control | Template becomes complex |
+**There is no template-side alternative.** `{{ if .param }}` is not a
+finer-grained version of this — a parameter that was never set is missing rather
+than empty, so the template fails the build on exactly the object the condition
+was written for. `required_params` is how a block says "only where this exists";
+see [Template System](Template-System#variable-access-patterns).
 
 **Note:** `required_params` checks both regular parameters and relative parameters (e.g., `self_startup`, `values_*`).
 

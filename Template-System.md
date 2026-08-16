@@ -1146,8 +1146,10 @@ move is always to read the whole line rather than the first half.
 
 **Solutions:**
 - Validate Go template syntax
-- Check for unmatched `{{ if }}` / `{{ end }}` pairs
-- Verify all referenced variables exist in scope
+- Verify all referenced variables exist in scope — a name dot2net did not put
+  there fails the build, which is what `{{ if }}` and `{{ range }}` run into
+  (see [Variable Access Patterns](#variable-access-patterns) for why `{{ if }}`
+  and `{{ range }}` run into exactly this)
 
 ### 4. **Priority and Dependency Issues**
 
