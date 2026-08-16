@@ -452,10 +452,9 @@ you quoted stay quoted: `vtysh -c "show ip ospf neighbor"` arrives as two
 arguments, not five. The platforms' own exec commands take the whole command as
 one string, which loses that.
 
-`deploy` makes the bridges the topology names before handing over to the
-platform: containerlab refuses to deploy while a bridge its topology names does
-not exist, and its check runs before any stage, so nothing inside the lab can
-create one. Anything you write after `deploy` is passed on to the platform's own
+`deploy` runs what the lab asked to have done on the machine before handing over
+to the platform — see [Machine-side hooks](#machine-side-hooks) below. Anything
+you write after `deploy` is passed on to the platform's own
 command — `sudo ./containerlab.sh deploy --network lab7 --ipv4-subnet 172.29.7.0/24`
 places that lab's management network, which is how several labs run side by side.
 TiNET brings a lab up in two commands, so its script has nowhere to put an extra
@@ -466,12 +465,50 @@ argument and says so rather than dropping it.
 1. the lab's `teardown` commands, run inside each node while it is still up
 2. the files the lab collects, copied to `collected/<node>/<path>`
 3. the platform's own destroy
-4. what the lab left on the machine — for containerlab, the bridges
-   `setup-bridges.sh` made
+4. the lab's `worker_destroy` commands, run on the machine
 
 A step that fails is named and the rest still run: a lab left standing because
 something could not be copied is worse than the missing file. The script ends
 non-zero so that whatever called it knows which steps failed.
+
+### Machine-side hooks
+
+`startup` and `teardown` run inside a node. Four more blocks run on the machine
+the lab is deployed onto, one for each command the script takes, and each named
+after it:
+
+| Block | When it runs |
+|---|---|
+| `worker_deploy` | before the platform is asked to bring the lab up |
+| `worker_exec` | before a command is carried into a node |
+| `worker_collect` | beside the files copied out of the nodes |
+| `worker_destroy` | after the platform has taken the lab down |
+
+They are written on a node class like any other block:
+
+```yaml
+nodeclass:
+  - name: capture_host
+    config:
+      - name: worker_deploy
+        template:
+          - "ip link add {{ .name }}-tap type dummy"
+      - name: worker_destroy
+        template:
+          - "ip link del {{ .name }}-tap"
+```
+
+Each machine runs what its own nodes asked for, so a lab spanning machines does
+not run one machine's commands on another. A block that fails is named the way
+every other step is, and `deploy` stops rather than bringing up a lab whose
+machine is not ready.
+
+`worker` is the same word the [`worker` group class](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class)
+uses: the machine a lab is deployed onto.
+
+This is what containerlab's bridge setup classes are written in terms of — see
+[Module: containerlab](Module-Containerlab#bridges-the-topology-names) — so a topology's own
+commands and a module's sit side by side under the same names.
 
 | Variable | Meaning |
 |---|---|

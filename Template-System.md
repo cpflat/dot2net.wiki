@@ -879,8 +879,9 @@ Every entry under a class's `config:` is a ConfigTemplate. These are its fields.
 | `file` | Write the rendered text to this file definition. An entry with `file` produces a file |
 | `name` | Make the rendered text available to other templates as `{{ .self_<name> }}`, and to a parent as `{{ .nodes_<name> }}`, `{{ .interfaces_<name> }}` and so on. An entry with `name` produces a block, not a file |
 
-A name that dot2net owns — `startup`, `teardown` — is a **hook**: a module reads
-it and puts it where its own platform runs such things. See
+A name that dot2net owns — `startup`, `teardown`, `worker_deploy` and the other
+machine-side ones — is a **hook**: a module reads it and puts it where its own
+platform runs such things. See
 [Module System](Module-System#where-a-module-and-a-topology-meet).
 
 ### Where the text comes from

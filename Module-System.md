@@ -114,6 +114,16 @@ have to say the same thing three times, in three places, and keep them in step.
 |---|---|---|
 | `startup` | once the node is up | containerlab `exec:`, TiNET `cmds:`, Kathara `<device>.startup` |
 | `teardown` | while the node is still up, before the lab is destroyed | the entry script runs them |
+| `worker_deploy` | before the platform is asked to bring the lab up | the entry script, on the machine |
+| `worker_exec` | before a command is carried into a node | the entry script, on the machine |
+| `worker_collect` | beside the files copied out of the nodes | the entry script, on the machine |
+| `worker_destroy` | after the platform has taken the lab down | the entry script, on the machine |
+
+The first two run **inside** a node, the four `worker_` ones on the machine it
+sits on — see
+[Machine-side hooks](Command-Reference#machine-side-hooks). A hook is a hook on
+either side of that line: the topology writes the same way, and which platform
+is generated for does not change what it wrote.
 
 ```yaml
 nodeclass:

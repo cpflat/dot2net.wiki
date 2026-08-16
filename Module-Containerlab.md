@@ -79,15 +79,18 @@ nodeclass:
       kind: ovs-bridge
 ```
 
-This writes `setup-bridges.sh` beside the generated `topo.yaml`, holding one
-line per bridge. **The entry script runs it on `deploy` and deletes the same
-bridges on `destroy`**, so a lab that needs bridges comes up from the generated
-files with nothing done by hand. Running `containerlab deploy` yourself skips
-that step, and containerlab then refuses to deploy — its check for a named
-bridge runs before any stage, so nothing inside the lab can make one.
+**The entry script then makes the bridges on `deploy` and removes them on
+`destroy`**, so a lab that needs bridges comes up from the generated files with
+nothing done by hand. Running `containerlab deploy` yourself skips that step,
+and containerlab then refuses to deploy — its check for a named bridge runs
+before any stage, so nothing inside the lab can make one.
 
-A lab whose bridges are provisioned some other way — Ansible, sudo rules, a
-different OVS database — leaves the `use:` line out and gets no script.
+The classes write this into `worker_deploy` and `worker_destroy`, the blocks any
+topology can use to run commands on the machine — see
+[Machine-side hooks](Command-Reference#machine-side-hooks). A lab whose bridges
+are provisioned some other way — Ansible, sudo rules, a different OVS database —
+leaves the `use:` line out and writes its own `worker_deploy` instead, or
+nothing at all.
 
 ## One topology file per machine
 
@@ -269,8 +272,8 @@ sudo ./containerlab.sh destroy
 ```
 
 Its `destroy` does more than containerlab's own: it runs the lab's `teardown`
-commands, copies out the files it collects, destroys the lab, and deletes the
-bridges `setup-bridges.sh` made — reporting any step that failed. A topology
+commands, copies out the files it collects, destroys the lab, and runs the
+lab's `worker_destroy` commands — reporting any step that failed. A topology
 that collects files or has teardown commands needs the script for them to
 happen at all. See [Command Reference](Command-Reference#entry-point-scripts).
 ## See Also
