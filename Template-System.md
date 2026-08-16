@@ -769,13 +769,50 @@ whole vocabulary:
 | `{{ .conn_* }}` | the connection this interface sits on |
 | `{{ .opp_* }}` | the interface at the far end |
 | `{{ .opp_node_* }}` | the node at the far end |
-| `{{ .group_* }}` | a group the object belongs to — an AS number, an OSPF area |
+| `{{ .group_* }}` | a group the object belongs to — an AS number, an OSPF area, or [something about the machine it sits on](#a-groups-value-read-from-a-node-on-it) |
 | `{{ .n_* }}` | a [neighbour](#neighbor-objects), inside its block |
 | `{{ .m_* }}` | a [class member](#member-objects), inside its block |
 
 Values reach an object before it is asked for them: a group's parameters are
 there for its nodes, a node's for its interfaces, and a connection's for both of
 its ends. Nothing has to be passed along by hand.
+
+### A group's value, read from a node on it
+
+**Whatever is true of the machine is true for the nodes placed on it**, and
+`{{ .group_* }}` is how a node's template reads it. This is the usual way to get
+an environment-specific value — the address of a machine's own interface, a VLAN
+its switch was given — into the output of the nodes that sit there, without any
+node knowing which machine it landed on.
+
+```yaml
+# The value belongs to the machine, so it is written on the machine:
+#   subgraph host1 { label = "worker; inter_ip=192.168.101.2"; ... }
+
+nodeclass:
+  - name: platform_sw
+    deploy: platform
+    config:
+      - name: attach_entry
+        template: ["{{ .group_inter_ip }} {{ .name }}"]
+
+groupclass:
+  - name: worker
+    config:
+      - file: attach.txt
+        template: ["{{ .nodes_attach_entry }}"]
+```
+
+One file per machine, each naming that machine's own value:
+
+```
+host1/attach.txt : 192.168.101.2 br1
+host2/attach.txt : 192.168.101.3 br2
+```
+
+The value is written once, in the DOT file, and reaches both the configuration
+and the instructions for wiring the machine up — so there are not two places to
+keep in step.
 
 ## Assembling the blocks into a file
 

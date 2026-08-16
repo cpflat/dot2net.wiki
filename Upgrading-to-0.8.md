@@ -100,6 +100,24 @@ configuration file for a real router that dot2net does not start — cannot be
 said in 0.8.0. It needs a form meaning "it exists, we just do not put it there",
 and the values above do not have one.
 
+## Aggregating a segment now names the layer
+
+`{{ .segments_<name> }}` becomes `{{ .segments_<layer>_<name> }}`. The layer was
+missing from the name, so two layers that used one config name were merged
+without a word.
+
+**What to do:** add the layer to the name.
+
+```yaml
+# 0.7.x                              0.8.0
+- "{{ .segments_network_entry }}"    - "{{ .segments_ip_network_entry }}"
+```
+
+A template that still names the old parameter fails with `map has no entry for
+key "segments_<name>"`. That happens while the templates are being rendered —
+late enough that the message can look unrelated to the upgrade — so it is worth
+searching your templates for `segments_` before you start.
+
 ## Mistakes that used to be quiet are now errors
 
 | What | Why |
