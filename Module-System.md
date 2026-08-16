@@ -135,9 +135,11 @@ nodeclass:
 ```
 
 A class pulled in with `use:` can define a template under a hook name too, and
-what the module has to do is merged **ahead** of what the topology asked for
-there — a topology's commands run on ground the module has prepared. So a
-topology writes one line and nothing else:
+**what the module has to do wraps what the topology asked for**: merged ahead of
+it where the hook sets something up, and after it where the hook takes something
+apart (`teardown`, `worker_destroy`). A topology's commands run on ground the
+module has prepared, and the ground is taken up only once they have finished
+with it. So a topology writes one line and nothing else:
 
 ```yaml
 nodeclass:

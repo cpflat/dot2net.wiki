@@ -519,12 +519,11 @@ not run one machine's commands on another. A block that fails is named the way
 every other step is, and `deploy` stops rather than bringing up a lab whose
 machine is not ready.
 
-Within one hook, what a class pulled in with `use:` writes runs **before** what
-the topology writes — the same order every hook uses, so a topology's commands
-run on ground a module has prepared. That order does not flip for
-`worker_destroy`: if the module takes something down that your own cleanup
-touches, write the cleanup so that it does not mind (`ovs-vsctl --if-exists`,
-and so on).
+Within one hook, **a module's part wraps yours**: what a class pulled in with
+`use:` writes runs before your commands where the hook sets something up, and
+after them where it takes something apart. The bridge is made before anything is
+attached to it and removed after everything has let go — you write the two
+halves and the order comes out right on its own.
 
 `worker` is the same word the [`worker` group class](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class)
 uses: the machine a lab is deployed onto.
