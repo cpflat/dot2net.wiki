@@ -54,7 +54,8 @@ member on the far side.
 
 One flag used to answer two questions — *is this object there?* and *does
 dot2net write its configuration?* — and a topology could not answer them
-separately. In 0.8.0 they are two settings:
+separately. In 0.8.0 they are two settings (though see the note at the end: one
+combination is still out of reach):
 
 - **`deploy`** says what the object is materialised as. On a node,
   `container` (the default) · `platform` · `none`. On an interface or a
@@ -92,6 +93,12 @@ configuration; only the wiring is absent.
 `deploy` and `virtual` can now also be combined, which the single flag
 could not express: `deploy: container` with `virtual: true` is a node that starts
 like any other and that dot2net writes no configuration into.
+
+**One combination is still out of reach.** `deploy: none` withholds the
+configuration as well, so *deployed by nobody, configured by us* — writing a
+configuration file for a real router that dot2net does not start — cannot be
+said in 0.8.0. It needs a form meaning "it exists, we just do not put it there",
+and the values above do not have one.
 
 ## Mistakes that used to be quiet are now errors
 

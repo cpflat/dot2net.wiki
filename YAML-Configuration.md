@@ -589,7 +589,7 @@ Four things a topology regularly needs, and what each is written as:
 | You want | Write |
 |---|---|
 | A switch the platform provides — a Linux or OVS bridge, not a container of yours | `deploy: platform` on the node class |
-| A node that exists only to shape the addressing, deployed nowhere | `deploy: none` on the node class |
+| A node that exists only to shape the addressing, deployed nowhere | `deploy: none` on the node class — and no wire is laid to it either, since nothing reaches an end that is not there |
 | A VXLAN overlay or a GRE tunnel: two ends that are real, with no wire between them | `deploy: logical` on the connection class — see `topologies/bgp_evpn_vxlan_topo1` |
 | A node or an interface that is deployed like any other, but whose configuration you write yourself elsewhere | `virtual: true` |
 
@@ -623,6 +623,15 @@ back to.
 says. It means the same thing on all four kinds of class, and it says nothing
 about whether the object is there: a node marked virtual still gets its
 container, and an interface marked virtual is still wired.
+
+**The two are asked separately, but they are not symmetric.** `deploy: none`
+writes no configuration either — an object that is nothing has nothing for a
+configuration to describe, and a link to it is not laid, so the interface at its
+far end produces nothing either. The other way round is the one that does not
+follow: *deployed by nobody, configured by us* — generating a configuration file
+for a real router that dot2net does not start — **cannot be expressed in 0.8.0**.
+It needs a form meaning "it exists, we just do not put it there", which the
+values above do not have.
 
 > **Changed in 0.8.0, and it is a breaking change.** `virtual: true` used to mean
 > "not deployed" as well. It no longer does — write `deploy: none` for that.
@@ -787,7 +796,8 @@ nodeclass:
   - `container` (the default) - a container of its own
   - `platform` - something the platform provides rather than deploys: a bridge
     on containerlab, a `switches:` entry on TiNET, a collision domain on Kathara
-  - `none` - nothing. The node shapes the topology and is not deployed
+  - `none` - nothing. The node shapes the topology and is not deployed, and
+    neither is any link to it
 - `values` - Default parameter values
 - `interface_policy` - IP assignment policies for interfaces
 - `params` - Parameter rules for automatic assignment
@@ -1294,7 +1304,7 @@ Network → Node → Connection → Interface → Group → Segment
 
 ### Class Design
 
-1. **Virtual Nodes**: Use `virtual: true` for topology modeling without deployment
+1. **Nodes that shape the model without being deployed**: `deploy: none`
 2. **Modular Extension**: Use multiple classes for additional functionality
 3. **Clear Naming**: Use descriptive class names that reflect their purpose
 

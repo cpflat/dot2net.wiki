@@ -473,7 +473,9 @@ type ParsedLabels struct {
 Provides: `ClassLabels`, `PlaceLabels`, `ValueLabels`, `HasClass`, `GetClasses`, `IsVirtual`,
 `DeployForm`, `IsMaterialised`, etc.
 
-The two fields answer different questions and are set independently: `virtual`
+The two fields answer different questions and are set independently — though
+not symmetric in effect: `deploy: none` withholds the configuration too, since
+an object that is not there has nothing for one to describe. `virtual`
 comes straight from the classes, while `deploy` is resolved once every class has
 been applied, by `resolveDeployForms`, which also propagates it — a connection
 reaching a node nobody deploys is not materialised either, and neither is an
