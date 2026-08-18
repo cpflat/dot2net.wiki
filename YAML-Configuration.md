@@ -73,7 +73,20 @@ you ask, since a node's name is usually worth choosing yourself.
 | Interface | `"eth"` | `eth0`, `eth1`, `eth2` |
 | Connection | `"conn"` | `conn0`, `conn1`, `conn2` |
 | Segment | `"seg"` | `seg0`, `seg1`, `seg2` |
-| Node | `"node"` | `node0`, `node1`, `node2` |
+| Node | `"node"` | `node1`, `node2`, `node3` |
+
+Interfaces, connections and segments are numbered from 0 and nodes from 1: `eth0`
+is the first interface everywhere, and there is no `node0`.
+
+**A prefix other than `eth` on an interface shuts Kathara out.** Kathara reads an
+interface's name from its position in `lab.conf`, so the interfaces it lays are
+`eth0`, `eth1`, ... and any other name is rejected — see
+[Module: Kathara](Module-Kathara#what-kathara-cannot-express). The other object
+types are dot2net's own names and no platform sees them, so their prefixes are
+free. An interface the node builds for itself (`deploy: logical`) never reaches
+`lab.conf` either, which is why a tunnel end may carry a prefix of its own.
+
+`example/naming` shows all of this in one small topology.
 
 #### Custom Prefix Configuration
 

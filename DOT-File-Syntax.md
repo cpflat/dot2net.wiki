@@ -194,13 +194,31 @@ digraph {
 
 ### Interface Port Names
 
-Specify interface names explicitly when needed:
+`node:port` names that interface. Without it, dot2net names the interface itself
+— `eth0`, `eth1`, ... — or from the prefix its class carries.
 
 ```dot
 # Explicit interface naming
 r1:eth0 -> r2:eth1 [dir="none"];
 r1:eth1 -> sw1:port1 [dir="none"];
 ```
+
+Name them when the name has to be a particular one: a configuration written
+elsewhere refers to it, or two ends of one link must be told apart in a
+[merged connection](#2-connection-merging). Otherwise leave it — a name dot2net
+hands out cannot collide and cannot leave a gap.
+
+**Naming an interface and generating for Kathara are mutually exclusive.**
+Kathara reads an interface's name from its position in `lab.conf`, so the
+interfaces it lays are `eth0`, `eth1`, ... and a name of the topology's choosing
+is rejected — see
+[Module: Kathara](Module-Kathara#what-kathara-cannot-express). This applies only
+to interfaces Kathara puts there: one the node builds for itself
+(`deploy: logical` — a tunnel end, a bridge) never reaches `lab.conf` and keeps
+whatever name it was given.
+
+`example/naming` shows the whole family — node, interface and connection names,
+written and generated — and says which of them Kathara can take.
 
 ## Detailed Specification Reference
 
