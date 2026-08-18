@@ -152,9 +152,71 @@ would say which of them wins.
 
 ### Names that begin with an underscore
 
-A module's internal classes are named `_clabNode`, `_katharaInterface` and so
-on. The underscore says the same thing the rule above says: these are not for a
-topology to name.
+A module's internal names are `_clabNode`, `_katharaInterface`,
+`_clab_src_endpoint` and so on. The underscore says the same thing the rule
+above says: these are not for a topology to name. Everything without one is,
+and the list below is all of it.
+
+### What each module publishes
+
+These are the names a topology may write. Anything a module carries that is not
+here is its own business, and naming it is reaching inside.
+
+**containerlab**
+
+| Kind | Name | What it is |
+|---|---|---|
+| class | `clabOvsBridgeSetup` | makes and removes an OVS bridge the topology names |
+| class | `clabLinuxBridgeSetup` | the same for a Linux bridge |
+| value | `image` | the container image |
+| value | `kind` | containerlab's own node kind (`linux`, `ovs-bridge`, ...) |
+| parameter | `clab_bridge` | what a switch node is called **on the machine**, as opposed to in the model |
+| parameter | `clab_host_port` | what the veth reaching that bridge is called on the machine. On a switch node's interfaces, so the node facing one reads `{{ .opp_clab_host_port }}` |
+| format | `clabCmd` | a command as containerlab's `exec:` takes it |
+| format | `clabCopy` | a file copy as containerlab writes one |
+| setting | `module_config.containerlab.generate_scripts` | write `containerlab.sh` |
+| setting | `module_config.containerlab.management_network` | give nodes containerlab's management network (off by default) |
+
+**TiNET**
+
+| Kind | Name | What it is |
+|---|---|---|
+| value | `image` | the container image |
+| format | `tinetSpecCmd` | a command as TiNET's `cmds:` takes it |
+| setting | `module_config.tinet.generate_scripts` | write `tinet.sh` |
+
+**Kathara**
+
+| Kind | Name | What it is |
+|---|---|---|
+| param_rule | `kathara_volumes` | the directories mounted into a device |
+| param_rule | `kathara_copies` | the files placed once a device is up |
+| setting | `module_config.kathara.mount_dirs` | which directories Kathara mounts |
+| setting | `module_config.kathara.generate_scripts` | write `kathara/kathara.sh` |
+
+**FRR**
+
+| Kind | Name | What it is |
+|---|---|---|
+| class | `frrLogFile` | makes the log file and names it to a running FRR |
+| parameter | `frr_log_path` | where that log is written |
+| parameter | `frr_log_level` | how much FRR writes to it |
+| format | `FRRVtyshCLI` | a block as vtysh takes it |
+
+**assert**
+
+| Kind | Name | What it is |
+|---|---|---|
+| value key | `assert_used` | states that a value is meant to be read, so that one never read is reported |
+
+The hook names — `startup`, `teardown`, `worker_deploy`, `worker_exec`,
+`worker_collect`, `worker_destroy` — belong to dot2net rather than to any
+module, and are listed under [The hooks](#the-hooks) above.
+
+**`{{ .name }}` is not one of these.** It is the object's name in the model, and
+for a switch node that is not what the machine calls the bridge - write
+`{{ .clab_bridge }}` for that. A command using the wrong one builds, passes
+`sh -n`, and fails when it runs.
 
 ## What the three platforms differ in
 
