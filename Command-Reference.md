@@ -471,12 +471,13 @@ the network, place both families.
 TiNET brings a lab up in two commands, so its script has nowhere to put an extra
 argument and says so rather than dropping it.
 
-`destroy` takes the lab down in four steps:
+`destroy` takes the lab down in this order:
 
 1. the lab's `teardown` commands, run inside each node while it is still up
 2. the files the lab collects, copied to `collected/<node>/<path>`
-3. the platform's own destroy
-4. the lab's `worker_destroy` commands, run on the machine
+3. any `worker_destroy` commands placed before the platform's own destroy
+4. the platform's own destroy
+5. the rest of the `worker_destroy` commands, run on the machine
 
 A step that fails is named and the rest still run: a lab left standing because
 something could not be copied is worse than the missing file. The script ends
@@ -488,12 +489,12 @@ non-zero so that whatever called it knows which steps failed.
 the lab is deployed onto, one for each command the script takes, and each named
 after it:
 
-| Block | When it runs |
+| Block | Where it runs |
 |---|---|
-| `worker_deploy` | before the platform is asked to bring the lab up |
-| `worker_exec` | before a command is carried into a node |
-| `worker_collect` | beside the files copied out of the nodes |
-| `worker_destroy` | after the platform has taken the lab down |
+| `worker_deploy` | around the command that brings the lab up |
+| `worker_exec` | around the command carried into a node |
+| `worker_collect` | around the copying out of files |
+| `worker_destroy` | around the command that takes the lab down |
 
 They are written on a node class like any other block:
 
@@ -519,18 +520,76 @@ not run one machine's commands on another. A block that fails is named the way
 every other step is, and `deploy` stops rather than bringing up a lab whose
 machine is not ready.
 
-Within one hook, **a module's part wraps yours**: what a class pulled in with
-`use:` writes runs before your commands where the hook sets something up, and
-after them where it takes something apart. The bridge is made before anything is
-attached to it and removed after everything has let go — you write the two
-halves and the order comes out right on its own.
-
 `worker` is the same word the [`worker` group class](YAML-Configuration#placing-nodes-on-machines-the-worker-group-class)
 uses: the machine a lab is deployed onto.
 
+#### Before or after the platform's own command
+
+Each of these hooks straddles a command the script gives the platform. Where a
+block falls is its `priority`, and the platform's command is the origin:
+**below it runs before, above it runs after.** Smaller is earlier, as everywhere
+else priority is used.
+
+| priority | What sits there |
+|---|---|
+| `-100` | what a module contributes, laid down first |
+| `-50` | what you write, unless you say otherwise |
+| `0` | the platform's own command |
+| `+100` | what a module contributes to `worker_destroy`, taken up last |
+
+**Writing no priority gives the ordinary case**: a module's part is the ground
+yours stands on — the bridge exists before you attach anything to it — and on
+`worker_destroy` the order reverses, so your cleanup runs before the module
+removes the bridge. You only write a priority to say something else.
+
+The one thing that needs saying is a command that could not have run earlier:
+
+```yaml
+      - name: worker_deploy
+        priority: 10                       # after containerlab has made the veth
+        template:
+          - "tc qdisc add dev {{ .opp_clab_host_port }} root netem delay 1ms"
+```
+
+A veth reaching a bridge does not exist until the platform brings the lab up, so
+a block naming one has to sit above the origin. Leave the priority out and
+dot2net says so while generating, rather than letting it fail on the machine.
+
+#### Naming what is on the machine
+
+Two names reach the machine's own namespace, and neither is the model's:
+
+| Parameter | What it names |
+|---|---|
+| `{{ .clab_bridge }}` | the bridge a switch node became |
+| `{{ .opp_clab_host_port }}` | the veth reaching it, read from the node facing it |
+
+`{{ .name }}` is **not** one of these. It is the object's name in the model, and
+a command using it builds, passes `sh -n`, and fails when it runs.
+
+Both are short strings ending in six hex digits — `br-a1b2c3`, `eth0-a1b2c3` —
+and the reason is a hard limit rather than a preference. **A Linux interface
+name is at most 15 characters** (`IFNAMSIZ` is 16 and counts the terminator),
+and an OVS bridge is subject to it too, since it comes with an internal device of
+the same name. Over-long is worse than refused there: `ovs-vsctl` reports the
+failure and records the bridge anyway, leaving one that no device answers for.
+
+Fifteen characters cannot hold a lab name, a machine name and a node name, so
+what they are for — telling one lab's bridge from another's on a machine holding
+both — is done by a token derived from them instead. This is the same answer
+docker gives when it names a container's host-side veth `vethXXXXXXX`: a name
+nobody types does not have to be readable. Which bridge a token stands for is in
+`dot2net data`, and what you write in a template is the parameter, never the
+token.
+
+What is left of the fifteen is eight characters for the interface's own name.
+An automatic name is a prefix and a number, so **a prefix of five leaves room
+for a thousand ports**; a name written in the DOT file has the eight to itself.
+Longer is reported while generating.
+
 This is what containerlab's bridge setup classes are written in terms of — see
-[Module: containerlab](Module-Containerlab#bridges-the-topology-names) — so a topology's own
-commands and a module's sit side by side under the same names.
+[Module: containerlab](Module-Containerlab#bridges-the-topology-names) — so a
+topology's own commands and a module's sit side by side under the same names.
 
 | Variable | Meaning |
 |---|---|
