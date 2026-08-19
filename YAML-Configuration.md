@@ -1450,7 +1450,7 @@ interfaceclass:
   - name: trunk_ports
     classmembers:
       - interfaces: ["trunk_interface"]  # Reference interfaces in same class
-        include_self: false  # Exclude current interface from iteration
+        include_self: false  # the default; the peers are the other interfaces
         config:
           - name: trunk_aggregation
             template:
@@ -1492,5 +1492,9 @@ segmentclass:
 **Key attributes:**
 - `nodes` / `interfaces` / `connections` - Specify which object classes to reference
 - `node` / `interface` / `connection` - Single class name (alternative syntax)
-- `include_self` - Whether to include the current object in iteration (default: true)
+- `include_self` - Whether the referring object is itself among the members
+  (default: false). The object doing the referring belongs to the class it
+  names, so without this a node writing a line per peer writes one naming
+  itself. Set it to `true` where iterating over every member including this one
+  is what you want
 - `config` - Template blocks that execute for each referenced object
