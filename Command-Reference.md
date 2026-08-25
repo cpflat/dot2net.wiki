@@ -544,14 +544,31 @@ side of it your block goes on by naming it:
 ```yaml
       - group: worker_deploy
         placed:
+          before: [worker_deploy]          # the bridge exists, the lab does not yet
+        template:
+          - "ip link set enp1s0 master {{ .clab_bridge }}"
+```
+
+This is what machine-side hooks were added for: **the module makes the bridge,
+and the topology attaches something of the machine's to it** — a physical
+interface, so the lab reaches equipment outside it. The interface is named
+literally because it belongs to the machine rather than to the lab: a topology
+written this way runs where that name exists, and nowhere else. The order
+follows from what each command needs, and saying it is not optional; see below.
+
+A block naming something the platform itself creates goes on the other side:
+
+```yaml
+      - group: worker_deploy
+        placed:
           after: [worker_deploy]           # after containerlab has made the veth
         template:
-          - "tc qdisc add dev {{ .opp_clab_host_port }} root netem delay 1ms"
+          - "tcpdump -i {{ .opp_clab_host_port }} -w /tmp/{{ .name }}.pcap &"
 ```
 
 A veth reaching a bridge does not exist until the platform brings the lab up, so
-a block naming one has to sit after that block. Leave it out and dot2net says
-so while generating, rather than letting it fail on the machine.
+a block naming one has to sit after that block. Leave it out and dot2net says so
+while generating, rather than letting it fail on the machine.
 
 A number says the same thing, the command being the origin of the axis — below
 it runs before, above it runs after:
