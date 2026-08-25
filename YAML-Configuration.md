@@ -668,7 +668,7 @@ values above do not have.
 > Until this migration is over, a class that sets `virtual: true` without also
 > naming a `deploy` is rejected with an error, so a topology written for 0.7.x
 > stops rather than coming up in a shape you did not ask for. See
-> [Upgrading to 0.8.0](Upgrading-to-0.8).
+> [Upgrading to 0.8](Upgrading-to-0.8).
 
 The two combine, which is what the single flag could not express:
 

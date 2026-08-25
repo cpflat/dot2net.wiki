@@ -1,7 +1,9 @@
-# Upgrading to 0.8.0
+# Upgrading to 0.8
 
 A topology written for 0.7.x meets several changes at once. This page is what to
-read before upgrading one; the [CHANGELOG](https://github.com/cpflat/dot2net/blob/master/CHANGELOG.md)
+read before upgrading one, and it covers the whole 0.8 line: the sections marked
+**(0.8.1)** arrived in that release, and the rest in 0.8.0. Coming from 0.7.x
+you want all of them; the [CHANGELOG](https://github.com/cpflat/dot2net/blob/master/CHANGELOG.md)
 describes each in full.
 
 ## Generated files move
@@ -142,7 +144,8 @@ so a topology that still does gets two definitions writing one file, which is an
 error.
 
 **What to do:** delete the `file:` entry. Keep the commands, in a config entry
-written into the `startup` group:
+written into the `startup` group (see
+[A hook is a group](#a-hook-is-a-group-not-a-name-081) below for what that is):
 
 ```yaml
 nodeclass:
@@ -158,9 +161,67 @@ are written once and run on all three. A topology that never loads the Kathara
 module keeps working either way; the collision appears when the module is added,
 and dot2net names both definitions.
 
+## A hook is a group, not a name (0.8.1)
+
+`startup`, `teardown` and the four `worker_` hooks are written with `group:`:
+
+```yaml
+    config:
+      - group: startup          # was: - name: startup
+        template:
+          - "ip link set lo up"
+```
+
+**The old form still works**, with a warning, so nothing breaks on upgrade. Two
+things become possible that were not: **two classes of your own may both write
+into one hook**, and **a class of any kind may**, an interface class included.
+
+A block that has to run after the platform's own command says so by naming it,
+rather than by picking a number above zero:
+
+```yaml
+      - group: worker_deploy
+        placed:
+          after: [worker_deploy]
+```
+
+**A block left at priority 0 in a `worker_` hook is now refused**, because it
+sits exactly where the platform's command does and nothing says which runs
+first. If you wrote a `worker_` block with no priority, give it `placed:`.
+
+## `depends:` is worked out from what the template reads (0.8.1)
+
+A template that embeds `{{ .self_x }}`, or merges `self_x` with `blocks:`, has
+already said it needs `x` rendered first. Writing `depends: [x]` as well says it
+twice; the key still works and is still checked, so nothing breaks, but it can
+go.
+
+## `include_self` does what it says (0.8.1)
+
+A `classmembers:` entry iterates the members of the classes it names, and the
+object doing the referring is one of them. The flag that excludes it has not
+been read since 0.7, so **the referrer has been included whatever you wrote**.
+
+**The default is `false` — the referrer is not among its own members.** If your
+topology worked around the old behaviour, take the workaround out. If you want
+the referrer included, say `include_self: true`.
+
+> The wiki said the default was `true`. No version has done that.
+
+## Smaller things (0.8.1)
+
+- **Blank first and last lines of a gathered block are dropped.** They used to
+  become empty lines between blocks — an empty command in a script.
+- **`platform:` on a config entry is gone.** It selected which output a config
+  belonged to, from a list that never learned about Kathara, and nothing has
+  read it since modules arrived in 0.7.
+- **Writing into a group nothing sorts is an error**, where the block used to be
+  generated and dropped.
+- **Blocks of equal priority** come out in the order their classes are declared.
+  Past ten config templates on one object they did not.
+
 ## See Also
 
-- [Upgrading to 0.8.1](Upgrading-to-0.8.1) - what changes after these
 - [File Output](File-Output) - `path`, `provide`, and how files reach a container
 - [Module System](Module-System#where-a-module-and-a-topology-meet) - which names cross between a module and a topology
 - [Module: Kathara](Module-Kathara)
