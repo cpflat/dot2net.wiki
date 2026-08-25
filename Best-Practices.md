@@ -281,8 +281,10 @@ and how the count is brought down.
 **Read the messages first.** Most of the ways a block goes astray stop the build
 and name themselves: a `group:` no sorter gathers, a `placed:` label nothing
 carries, two blocks level with an anchor, a value overwritten by a name built
-from a prefix. None of these produce a file with a gap in it — they produce no
-file at all, and a message saying which name is the problem.
+from a prefix. None of these leave a file with a gap in it — the file is not
+written, and the message says which name is the problem. (Files finished before
+the failure are already on disk, so a directory holding some of what you expected
+is a build that stopped, not a build that skipped something.)
 
 **What stays quiet is the block that was never generated**, because nothing
 asked for it:
@@ -290,8 +292,12 @@ asked for it:
 | Why | What to look at |
 |---|---|
 | the class carrying it is on no object | the labels in the DOT file, and `class_policy` for what is applied by default |
+| the object is `virtual:`, or hangs under a node nobody deploys | `deploy:` on the node and the connection. Nothing is written for an object the platform does not put in place |
 | the entry's own conditions did not match | `node:` / `nodes:` / `neighbor_node:` on the config entry — a template scoped to a class the object does not have is skipped |
 | `required_params:` was not satisfied | the parameters the entry names. The whole entry is left out, not emptied |
+
+`dot2net build -v` says which of these it took, for every object and every
+entry.
 
 A block written into a hook reaches the files of **whichever platform is being
 generated for**. If no module is writing files — `generate_scripts` off, for a

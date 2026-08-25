@@ -103,7 +103,7 @@ This is a critical design distinction:
 | Neighbor | (none) |
 | Member | (none) |
 
-**Key insight**: These are different relationships, and one object can answer differently to each. A `Connection` has no children of its own but **depends on** the two interfaces it joins, because its parameters are worked out from them.
+**Key insight**: These are different relationships, and one object can answer differently to each. A `Connection`'s children are only the member entries it declares; the two interfaces it joins are not among them, and yet its parameters are worked out from those interfaces — so they are what it **depends on**.
 
 #### Why Separation is Necessary
 

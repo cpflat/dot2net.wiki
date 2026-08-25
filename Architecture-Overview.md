@@ -20,7 +20,6 @@ dot2net/
 │   │   ├── boundary.go      # Classifying the connections that cross them
 │   │   ├── worker.go        # The machines a lab is spread over
 │   │   ├── outputfiles.go   # Which files a build would write
-│   │   ├── diagram.go       # Reading the DOT file
 │   │   └── module.go        # Module loading
 │   ├── types/               # Core data structures
 │   │   ├── object.go        # Network model objects and interfaces
