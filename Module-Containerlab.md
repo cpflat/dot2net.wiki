@@ -134,7 +134,7 @@ The `startup` config block defines commands to run inside the container. This is
 nodeclass:
   - name: router
     config:
-      - name: startup
+      - group: startup
         template:
           - "vtysh -b"
           - "ip addr add {{ .ip_loopback }}/32 dev lo"
@@ -207,7 +207,7 @@ nodeclass:
           - " router-id {{ .ip_loopback }}"
       - file: daemons
         sourcefile: ./daemons
-      - name: startup
+      - group: startup
         template:
           - "vtysh -b"
 ```

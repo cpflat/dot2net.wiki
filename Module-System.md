@@ -96,7 +96,7 @@ cross is a short list rather than a growing one. Two kinds, and no others:
 |---|---|---|
 | the **class names** a module publishes | `use:` | "give this node what that class carries" |
 | the **value names** a module publishes | `values:` | "and set it up like this" |
-| the **hook names dot2net itself owns** | `config: - name:` | "run this, wherever this platform runs such things" |
+| the **hook groups dot2net itself owns** | `config: - group:` | "run this, wherever this platform runs such things" |
 
 A module's own block names are its business. A topology naming one would be
 reaching into a module's insides, and the ways the two can talk to each other
@@ -105,10 +105,17 @@ they are.
 
 ### The hooks
 
-**A hook is a name a topology writes for, without naming a platform.** Write
-`startup` once and containerlab puts it in `exec:`, TiNET in `cmds:`, Kathara in
-`<device>.startup`. Without hooks, a topology that runs on three platforms would
-have to say the same thing three times, in three places, and keep them in step.
+**A hook is a group a topology writes into, without naming a platform.** Write
+into `startup` once and containerlab puts it in `exec:`, TiNET in `cmds:`,
+Kathara in `<device>.startup`. Without hooks, a topology that runs on three
+platforms would have to say the same thing three times, in three places, and
+keep them in step.
+
+A hook is an ordinary [sorted group](Template-Assembly#sort-style): whichever
+module is writing the files declares the sorter that gathers it, and anything
+with something to say writes a block into it. What makes these six special is
+only that **dot2net owns the names**, so a topology may write into them without
+declaring the sorter itself.
 
 | Hook | When | Where each platform puts it |
 |---|---|---|
@@ -129,17 +136,22 @@ is generated for does not change what it wrote.
 nodeclass:
   - name: router
     config:
-      - name: startup
+      - group: startup
         template:
           - "ip link set lo up"
 ```
 
-A class pulled in with `use:` can define a template under a hook name too, and
-**what the module has to do wraps what the topology asked for**: merged ahead of
-it where the hook sets something up, and after it where the hook takes something
-apart (`teardown`, `worker_destroy`). A topology's commands run on ground the
-module has prepared, and the ground is taken up only once they have finished
-with it. So a topology writes one line and nothing else:
+> **Before 0.8.1 this was written `- name: startup`.** That form is still read,
+> with a warning, so an older topology keeps working. Write `group:` in new
+> ones.
+
+A class pulled in with `use:` can write into a hook too, and **what the module
+has to do comes first**: a module puts a low priority on its own blocks, so a
+topology's commands run on ground the module has prepared, and where the hook
+takes something apart (`teardown`, `worker_destroy`) the module's part sits last
+instead. Nothing about that is special to hooks — it is the ordinary
+[priority](Template-Assembly#priority) of a sorted group. So a topology writes
+one line and nothing else:
 
 ```yaml
 nodeclass:
@@ -147,8 +159,11 @@ nodeclass:
     use: [frrLogFile]      # the module adds its own commands to this node's startup
 ```
 
-Two classes of the topology's own naming one hook is still rejected: nothing
-would say which of them wins.
+**Two classes of a topology may both write into one hook** — a class per role,
+each with its own commands. Naming one hook twice used to be rejected, because a
+name can only belong to one thing; a group is written into by whoever has
+something to say. **A class of any kind may write into one**, an interface class
+included: a sorter gathers from an object and everything below it.
 
 ### Names that begin with an underscore
 
@@ -209,7 +224,7 @@ here is its own business, and naming it is reaching inside.
 |---|---|---|
 | value key | `assert_used` | states that a value is meant to be read, so that one never read is reported |
 
-The hook names — `startup`, `teardown`, `worker_deploy`, `worker_exec`,
+The hook group names — `startup`, `teardown`, `worker_deploy`, `worker_exec`,
 `worker_collect`, `worker_destroy` — belong to dot2net rather than to any
 module, and are listed under [The hooks](#the-hooks) above.
 
@@ -302,7 +317,7 @@ nodeclass:
           - "hostname {{ .name }}"
           - "!"
 
-      - name: startup
+      - group: startup
         template:
           - "vtysh -b"
 ```

@@ -183,6 +183,24 @@ router-nagoya
 
 Result: First object gets `router-tokyo`, second gets `router-osaka`, etc.
 
+#### Values a module works out
+
+Some Value lists cannot be written down because only the platform knows them —
+the files containerlab has to bind-mount into a node, for instance, which follow
+from what the topology asked to have placed there. A rule can name a generator a
+module publishes instead of a source:
+
+```yaml
+param_rule:
+  - name: clab_binds
+    generator: clab.bindmounts
+```
+
+The name is the module's — `<module>.<generator>` — and the list of what each
+module publishes is on its own page (see [Module System](Module-System)). Most
+topologies never write one: the modules that need these rules add them
+themselves.
+
 ### Usage in Classes
 
 Reference in class definition via `params`:

@@ -13,6 +13,7 @@ The pair you write, taken together, is what this documentation calls a
 
 ### **Getting Started**
 - [Upgrading to 0.8.0](Upgrading-to-0.8) - **What changes for a topology written for 0.7.x**
+- [Upgrading to 0.8.1](Upgrading-to-0.8.1) - hooks become groups, and `depends:` is worked out for you
 - [Tutorial](Tutorial) - Installation, basic usage, and first steps with dot2net
 - [Basic Concepts](Basic-Concepts) - Topology-driven configuration principles and architecture
 

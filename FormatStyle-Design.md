@@ -100,6 +100,22 @@ Output: Fully merged and wrapped result
 
 This prevents double-formatting issues where the same formatting rules were incorrectly applied multiple times.
 
+## Which style a config entry uses
+
+A config entry names its styles with `format:` (or `formats:` for several). Two
+more keys name styles for particular moments:
+
+| Key | Which moment |
+|---|---|
+| `format` / `formats` | the block's own text, and the file it is written to |
+| `namespace_format` / `namespace_formats` | the block as it is **registered under its `name:`**, for another template to embed |
+| `assembly_format` / `assembly_formats` | the result of **assembling** — the blocks a sort gathers, or the ones `blocks:` merges |
+
+The three are separate because the same block is read in different places and
+wants different decoration in each. A block written as a shell command may need
+one form on the line it occupies in a script and another when it is embedded in
+a YAML list. Leave the last two out and the entry's own `format:` is used.
+
 ## When Each Phase is Used
 
 ### Format Phase

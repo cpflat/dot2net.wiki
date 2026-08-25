@@ -475,9 +475,8 @@ argument and says so rather than dropping it.
 
 1. the lab's `teardown` commands, run inside each node while it is still up
 2. the files the lab collects, copied to `collected/<node>/<path>`
-3. any `worker_destroy` commands placed before the platform's own destroy
-4. the platform's own destroy
-5. the rest of the `worker_destroy` commands, run on the machine
+3. the `worker_destroy` column, run on the machine — the platform's own destroy
+   is one of the blocks in it, so commands sit before or after that block
 
 A step that fails is named and the rest still run: a lab left standing because
 something could not be copied is worse than the missing file. The script ends
@@ -502,13 +501,16 @@ They are written on a node class like any other block:
 nodeclass:
   - name: capture_host
     config:
-      - name: worker_deploy
+      - group: worker_deploy
         template:
           - "ip link add {{ .name }}-tap type dummy"
-      - name: worker_destroy
+      - group: worker_destroy
         template:
           - "ip link del {{ .name }}-tap"
 ```
+
+> **Before 0.8.1 these were written `- name: worker_deploy`.** That form is
+> still read, with a warning.
 
 `worker_destroy` here undoes what `worker_deploy` made, which is what makes the
 pair safe to write. **A machine's own equipment is not the lab's to remove** — a
@@ -525,35 +527,40 @@ uses: the machine a lab is deployed onto.
 
 #### Before or after the platform's own command
 
-Each of these hooks straddles a command the script gives the platform. Where a
-block falls is its `priority`, and the platform's command is the origin:
-**below it runs before, above it runs after.** Smaller is earlier, as everywhere
-else priority is used.
-
-| priority | What sits there |
-|---|---|
-| `-100` | what a module contributes, laid down first |
-| `-50` | what you write, unless you say otherwise |
-| `0` | the platform's own command |
-| `+100` | what a module contributes to `worker_destroy`, taken up last |
-
-**Writing no priority gives the ordinary case**: a module's part is the ground
-yours stands on — the bridge exists before you attach anything to it — and on
-`worker_destroy` the order reverses, so your cleanup runs before the module
-removes the bridge. You only write a priority to say something else.
-
-The one thing that needs saying is a command that could not have run earlier:
+**The platform's own command is one of the blocks in the column**, and it
+carries the hook's name as its [anchor](Template-Assembly#anchors). Say which
+side of it your block goes on by naming it:
 
 ```yaml
-      - name: worker_deploy
-        priority: 10                       # after containerlab has made the veth
+      - group: worker_deploy
+        placed:
+          after: [worker_deploy]           # after containerlab has made the veth
         template:
           - "tc qdisc add dev {{ .opp_clab_host_port }} root netem delay 1ms"
 ```
 
 A veth reaching a bridge does not exist until the platform brings the lab up, so
-a block naming one has to sit above the origin. Leave the priority out and
-dot2net says so while generating, rather than letting it fail on the machine.
+a block naming one has to sit after that block. Leave it out and dot2net says
+so while generating, rather than letting it fail on the machine.
+
+A number says the same thing, the command being the origin of the axis — below
+it runs before, above it runs after:
+
+| priority | What sits there |
+|---|---|
+| `-100` | what a module contributes, laid down first |
+| `0` | the platform's own command |
+| `+100` | what a module contributes to `worker_destroy`, taken up last |
+
+**A block level with the command is refused.** Being at the same number as a
+fixed point says nothing about which runs first, and what would decide it is the
+order the classes happen to be declared in — which neither author chose. Say
+`placed:` or give a number that is not zero.
+
+A module's part is the ground yours stands on — the bridge exists before you
+attach anything to it — and on `worker_destroy` the order reverses, so your
+cleanup runs before the module removes the bridge. That is the module putting
+`-100` and `+100` on its own blocks, not a rule about hooks.
 
 #### Naming what is on the machine
 

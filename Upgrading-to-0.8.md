@@ -134,32 +134,33 @@ what is wrong and how to write it instead.
 Two things share the word `startup`, and it matters which one you have:
 
 - the **file** `<device>.startup`, which Kathara runs inside the device
-- the **config template** named `startup`, whose lines fill that file
+- the **hook group** `startup`, whose blocks fill that file
 
 0.7.0 documented declaring the file yourself — a `file:` entry with
 `name_suffix: .startup` and `output: root`. The Kathara module declares it now,
 so a topology that still does gets two definitions writing one file, which is an
 error.
 
-**What to do:** delete the `file:` entry. Keep the commands, in a config template
-named `startup`:
+**What to do:** delete the `file:` entry. Keep the commands, in a config entry
+written into the `startup` group:
 
 ```yaml
 nodeclass:
   - name: router
     config:
-      - name: startup
+      - group: startup
         template:
           - "ip link set lo up"
 ```
 
-That template is the one containerlab puts in `exec:` and TiNET in `cmds:`, so it
-is written once and runs on all three. A topology that never loads the Kathara
+Those are the commands containerlab puts in `exec:` and TiNET in `cmds:`, so they
+are written once and run on all three. A topology that never loads the Kathara
 module keeps working either way; the collision appears when the module is added,
 and dot2net names both definitions.
 
 ## See Also
 
+- [Upgrading to 0.8.1](Upgrading-to-0.8.1) - what changes after these
 - [File Output](File-Output) - `path`, `provide`, and how files reach a container
 - [Module System](Module-System#where-a-module-and-a-topology-meet) - which names cross between a module and a topology
 - [Module: Kathara](Module-Kathara)

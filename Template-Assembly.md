@@ -80,9 +80,7 @@ nodeclass:
           - "hostname {{ .name }}"
           - "ip forwarding"
 
-      - name: startup
-        depends: ["frr_cmds"]
-        template:
+      - group: startup        template:
           - "/usr/lib/frr/frr start"
           - "{{ .self_frr_cmds }}"        # Same object template embedding
           - "{{ .interfaces_frr_cmds }}"  # Child object template merging
@@ -230,6 +228,82 @@ style itself — there is nothing to walk and no loop to write. That is the whol
 point of the style: the template says what it contributes, and the assembly is
 dot2net's job.
 
+**A group nothing sorts is an error.** A block written into a name no sorter
+gathers would be generated and then dropped, and the only sign of it was a
+section missing from a file. Mistype either name and dot2net says so, listing
+the groups that are sorted.
+
+**A block's blank first and last lines are not kept.** A template read from a
+file ends with that file's line terminator, and a block written with a blank
+line in front of it meant to stand clear of what came before; kept, they become
+empty lines between blocks — an empty command in a script, an empty entry in a
+list of them.
+
+### Priority
+
+Blocks are ordered by `priority`, smaller first, and the default is `0`. Blocks
+of equal priority come out **in the order their classes are declared** in the
+YAML — but do not lean on that: **a module's classes are added after the
+topology's**, so a tie puts the topology's block first, which is the opposite of
+what a hook wants. Where the order between two blocks carries meaning, say it.
+
+### Gathering more than one group
+
+A sorter may name several groups and put them all in one column:
+
+```yaml
+      - file: "ospf.conf"
+        style: sort
+        sort_groups: ["ospf_interfaces", "ospf_local"]
+```
+
+The blocks of every group named are ordered together, so a group is **where
+blocks are written from** rather than a section of the result. Who may write a
+block and where the block ends up are different questions: a group only its own
+writer knows the name of and a group anything may write into can feed one file.
+This is how a module keeps its own commands out of another platform's files
+while the topology writes into a shared name — see
+[the hooks](Module-System#the-hooks).
+
+A sorter may also carry `group:` itself, and then what it gathered becomes one
+block of that other column.
+
+### Anchors
+
+A number is a poor contract between a topology and a module: it holds only while
+both agree what the numbers mean, and the module cannot move its own blocks
+afterwards without breaking the topology. So a block may carry a **label**, and
+others say where they go by naming it:
+
+```yaml
+      - group: worker_deploy
+        anchor: deploy_command          # this block is the fixed point
+        template: ["..."]
+
+      - group: worker_deploy
+        placed:
+          after: [deploy_command]       # this one goes after it
+        template: ["..."]
+```
+
+Several anchors on either side are ordinary — a column can carry more than one
+thing worth sitting next to — and the block goes after all of the first and
+before all of the second.
+
+**A label is not a name.** A `name:` makes a namespace parameter and has to be
+unique on the object; a label is read only within the column it appears in, so
+several columns can carry the same one. That is what lets a topology write
+`after: [worker_deploy]` without knowing which platform's script is being
+written.
+
+An anchor no block in the column carries is nothing to sit next to, and the
+block keeps its place — a block cannot know which objects its anchor is
+generated for. Blocks placed in a circle are reported, as is a block that gives
+both `priority:` and `placed:`.
+
+**`placed:` and `blocks:` read alike and are told apart by voice**: `blocks:`
+lists what is put around this one, `placed:` says where this one is put.
+
 ## Choosing between hierarchical and sort
 
 Ask what fixes the order. If it is the file's format — this section before that
@@ -254,9 +328,7 @@ nodeclass:
   - name: advanced_router
     config:
       # Hierarchical for main structure
-      - name: main_config
-        depends: ["base_config"]
-        template:
+      - name: main_config        template:
           - "{{ .self_base_config }}"
           - "# OSPF Configuration"
           - "{{ .self_ospf_sorted_config }}"
@@ -333,9 +405,7 @@ nodeclass:
   - name: router
     config:
       # Hierarchical main structure
-      - name: main_config
-        depends: ["base_config"]
-        template:
+      - name: main_config        template:
           - "{{ .self_base_config }}"
           - "# Interface configurations (collected via Sort)"
           - "{{ .self_interface_aggregation }}"

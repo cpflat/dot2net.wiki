@@ -361,6 +361,19 @@ mgmt_layer:
 - `{{ .{name}_net }}` - Management network address
 - `{{ .{name}_plen }}` - Management prefix length
 
+**Giving the management interface a class of its own** — `mgmt_interfaceclass`
+on a node class. The interface is created without an edge, so it carries no
+class unless one is named, and a lab that has to configure it (an address on the
+interface, a route through the gateway) needs one:
+
+```yaml
+nodeclass:
+  - name: router
+    mgmt_interfaceclass: mgmt_iface     # the class the mgmt interface is given
+```
+
+Without it the interface exists and is addressed, but nothing is written for it.
+
 **Usage with Containerlab:**
 Management layer integrates with Containerlab's external network connectivity for out-of-band device management.
 
@@ -514,7 +527,7 @@ nodeclass:
   - name: switch
     params: [vlan_ids]    # Reference the param_rule
     config:
-      - name: startup
+      - group: startup
         template:
           - "! VLAN Configuration"
           - "{{ .values_vlan_entry }}"  # Reference formatted Value output
@@ -720,7 +733,7 @@ What "wins" means depends on the field:
 |---|---|
 | `values`, `params`, `collect` | **added together**. Every class contributes; two of the same strength setting the same key differently is the error above |
 | `deploy`, `prefix`, and other single-valued fields | **the strongest wins**. A class that says nothing makes no claim, so it never conflicts with anything |
-| `config` | **added together, and names must not collide at all.** Two classes defining a config entry of the same name is an error whatever their strength: a template is not a value to be overridden, and a topology cannot replace a module's. The exception is a [hook name](Module-System#where-a-module-and-a-topology-meet), where a module's part and the topology's are merged on purpose |
+| `config` | **added together, and names must not collide at all.** Two classes defining a config entry of the same name is an error whatever their strength: a template is not a value to be overridden, and a topology cannot replace a module's. Writing into one **group** from two classes is ordinary, though — that is what a group is for, and it is how a module and a topology both reach a [hook](Module-System#the-hooks) |
 | `use` | attaches the named class. It is not inheritance: the attached class stands beside this one, keeping the strength it came with — so a module's class stays weaker than what you write |
 
 ### Class Policy
@@ -1104,10 +1117,9 @@ config:
     template:
       - "base settings"
   - name: "advanced_config"
-    depends: ["base_config"]  # Required for same-object template dependencies
     template:
       - "advanced settings"
-      - "{{ .base_config }}"  # Template embedding
+      - "{{ .self_base_config }}"  # Template embedding: this is what orders the two
 ```
 
 **Dependency Requirements:**
@@ -1127,13 +1139,18 @@ config:
      - name: "base"
        template: ["base settings"]
      - name: "extended"
-       depends: ["base"]  # Required - processing order matters
-       template: ["{{ .base }}", "extended settings"]
+       template: ["{{ .self_base }}", "extended settings"]
    ```
+
+   The embedding is what orders the two: a template that reads another's output
+   needs it rendered first, and dot2net takes that from the reference. `depends:`
+   used to be written here as well, saying the same thing a second time.
 
 **Purpose:**
 - **Essential for Hierarchical style**: All template relationships require named templates
-- **depends** required only for same-object template dependencies (reorderConfigTemplates processing)
+- **`depends` is rarely needed**: the order is read from `{{ .self_x }}` and from the
+  blocks a template merges. Write it only for a reference no reading of the text can
+  find — a name built while rendering, `{{ index . "self_x" }}`
 - Parent-child class relationships have implicit dependencies through object hierarchy
 
 ### Conditional Template Output (required_params)

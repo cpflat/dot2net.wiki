@@ -124,8 +124,7 @@ nodeclass:
       image: quay.io/frrouting/frr:8.5.4
       kind: linux
     config:
-      - name: startup           # unformatted: it collects the blocks below
-        depends: [rtr_cmd]
+      - group: startup           # unformatted: it collects the blocks below
         blocks:
           after: ["self_rtr_cmd", "interfaces_ospf_cmd"]
       - name: rtr_cmd           # what the node itself has to say
@@ -193,7 +192,7 @@ nodeclass:
         sourcefile: ./daemons
       - file: vtysh.conf
         sourcefile: ./vtysh.conf
-      - name: startup
+      - group: startup
         template:
           - "vtysh -b"  # Load configuration from frr.conf
 
@@ -290,8 +289,7 @@ nodeclass:
     config:
       # startup itself is unformatted: it gathers the blocks below, each of
       # which turns into one vtysh invocation
-      - name: startup
-        depends: [rtr_cmd]
+      - group: startup
         blocks:
           after: ["self_rtr_cmd", "interfaces_ospf_cmd"]
       - name: rtr_cmd

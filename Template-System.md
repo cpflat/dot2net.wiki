@@ -359,7 +359,7 @@ There is very little to learn: text, with `{{ .name }}` where a value goes.
 
 ```yaml
 config:
-  - name: startup
+  - group: startup
     template:
       - "hostname {{ .name }}"
       - "ip address {{ .ip_addr }}/{{ .ip_plen }}"
@@ -918,10 +918,12 @@ config:
 
 | Field | Meaning |
 |---|---|
-| `depends` | Names of blocks on the same object that must be rendered first |
-| `blocks.before` / `blocks.after` | Place this block before or after named blocks in the file |
+| `depends` | Names of blocks on the same object that must be rendered first. **Usually unnecessary**: a template that embeds `{{ .self_x }}`, or merges `self_x` with `blocks:`, has already said it needs `x` first, and dot2net reads that. Write it only for a reference no reading of the text can find — a name built while rendering, `{{ index . "self_x" }}` |
+| `blocks.before` / `blocks.after` | Merge the named blocks into this one's output, before or after its own text |
+| `placed.before` / `placed.after` | Put **this** block before or after the [anchors](Template-Assembly#anchors) named, within the column it is gathered into |
+| `anchor` | Label this block so others can be placed relative to it |
 | `priority` | Order among blocks of the same group. Smaller comes first |
-| `style` / `sort_group` / `group` | See [Template Assembly](Template-Assembly) |
+| `style` / `sort_group` / `sort_groups` / `group` | See [Template Assembly](Template-Assembly) |
 | `format` / `formats` | The FormatStyle applied when the block is registered in a namespace |
 | `assembly_format` / `assembly_formats` | The FormatStyle applied when blocks are assembled into a file |
 
@@ -1072,9 +1074,7 @@ nodeclass:
           - "ip forwarding"
           - "{{ .self_router_protocol }}"
 
-      - name: startup
-        depends: ["frr_cmds"]
-        format: FRRVtyshCLI
+      - group: startup        format: FRRVtyshCLI
         template:
           - "{{ .self_frr_cmds }}"
           - "{{ .interfaces_frr_cmds }}"
