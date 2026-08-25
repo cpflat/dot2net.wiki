@@ -12,13 +12,19 @@ dot2net/
 │   │   ├── model.go         # NetworkModel construction and config generation
 │   │   ├── diagram.go       # DOT file parsing (gographviz wrapper)
 │   │   ├── format.go        # Config block formatting and assembly
+│   │   ├── format_net.go    # Network address formatting
 │   │   ├── address.go       # IP address assignment
 │   │   ├── parameter.go     # Parameter generation
-│   │   ├── namespace.go     # Relative namespace construction
 │   │   ├── dependency.go    # Dependency graph processing
+│   │   ├── aggregate.go     # Aggregating connections that cross machines
+│   │   ├── boundary.go      # Classifying the connections that cross them
+│   │   ├── worker.go        # The machines a lab is spread over
+│   │   ├── outputfiles.go   # Which files a build would write
+│   │   ├── diagram.go       # Reading the DOT file
 │   │   └── module.go        # Module loading
 │   ├── types/               # Core data structures
 │   │   ├── object.go        # Network model objects and interfaces
+│   │   ├── namespace.go     # Relative namespace construction
 │   │   └── config.go        # Configuration structures (YAML mapping)
 │   └── visual/              # Visualization features
 │       ├── data.go          # Graph data structures for visualization

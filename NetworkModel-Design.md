@@ -87,7 +87,7 @@ This is a critical design distinction:
 | NetworkModel | Node, Connection, Group, NetworkSegment |
 | Node | Interface |
 | Interface | Neighbor, Member |
-| Group | (none) |
+| Group | Node (its members), Connection (the ones inside it) |
 
 #### Depends: Processing Dependencies
 
@@ -98,12 +98,12 @@ This is a critical design distinction:
 | NetworkModel | Node |
 | Node | (none) |
 | Interface | (none) |
-| Group | Node (its members) |
+| Group | Node, Connection (the same set it gathers from) |
 | NetworkSegment | Interface (its members) |
 | Neighbor | (none) |
 | Member | (none) |
 
-**Key insight**: These are different relationships. A `Group` has no structural children (`Childs` returns empty), but **depends on** its member Nodes for parameter calculation (`Depends` returns the member Nodes).
+**Key insight**: These are different relationships, and one object can answer differently to each. A `Connection` has no children of its own but **depends on** the two interfaces it joins, because its parameters are worked out from them.
 
 #### Why Separation is Necessary
 
@@ -112,7 +112,7 @@ Consider a Group that represents "all spine routers". The Group needs to:
 2. Generate its own parameters based on members
 3. Provide these parameters to templates
 
-The Group doesn't **own** the Nodes (they belong to NetworkModel), but it **depends on** them. This dependency must be tracked separately from ownership to ensure correct processing order.
+The Group does not **own** the Nodes — they belong to NetworkModel — but it reaches them both ways: they are what a template gathers from (`Childs`), and what has to be worked out first (`Depends`, which for a Group is the same set). Ownership and processing order are still separate questions, and for objects like Connection the two answers differ.
 
 ### Referential Objects and Dependencies
 
@@ -246,7 +246,7 @@ type NameSpacer interface {
 | **Interface** | Neighbor_*, Member_* | Same as Childs | Neighbors are children |
 | **Connection** | Member_* | Member_* + Interface | Depends on Src/Dst interfaces |
 | **NetworkSegment** | Member_* | Member_* + Interface, Connection | Depends on member interfaces |
-| **Group** | (empty) | Node | **Key example**: no children, but depends on member nodes |
+| **Group** | Node, Connection | Same as Childs | Gathers from its members; a per-group file is written from them |
 | **Neighbor** | (empty) | (empty) | Leaf object |
 | **Member** | (empty) | (empty) | Leaf object |
 

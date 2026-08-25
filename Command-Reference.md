@@ -452,8 +452,8 @@ you quoted stay quoted: `vtysh -c "show ip ospf neighbor"` arrives as two
 arguments, not five. The platforms' own exec commands take the whole command as
 one string, which loses that.
 
-`deploy` runs what the lab asked to have done on the machine before handing over
-around it — see [Machine-side hooks](#machine-side-hooks) below. Anything
+`deploy` runs what the lab asked to have done on the machine around the
+platform's own command — see [Machine-side hooks](#machine-side-hooks) below. Anything
 you write after `deploy` is passed on to the platform's own
 command — `sudo ./containerlab.sh deploy --network lab7 --ipv4-subnet 172.29.7.0/24`
 places that lab's management network, which is how several labs run side by side.
@@ -513,9 +513,10 @@ nodeclass:
           - "ip link del {{ .name }}-tap"
 ```
 
-**`placed:` is not optional here.** The platform's own command is a block of the
-same column, and a block that says nothing sits exactly where it does — which
-tells nobody which runs first. See
+**Saying nothing is not an option here.** The platform's own command is a block
+of the same column, and a block that says nothing sits exactly where it does —
+which tells nobody which runs first. Name that command in `placed:`, or give a
+priority that is not zero. See
 [before or after](#before-or-after-the-platforms-own-command) below.
 
 > **Before 0.8.1 these were written `- name: worker_deploy`.** That form is

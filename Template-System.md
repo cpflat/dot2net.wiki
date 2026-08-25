@@ -540,8 +540,6 @@ would then name the object itself — a router listing itself as its own peer.
 Say `include_self: true` where iterating over every member including this one is
 what you want.
 
-> Before 0.8.1 the flag was not read and the referrer was always included. The
-> wiki said the default was `true`; no version has done that.
 
 #### Behavior
 

@@ -278,18 +278,24 @@ and how the count is brought down.
 
 ### A block is missing from a generated file
 
-The three things that swallow one, in the order they are worth checking:
+**Read the messages first.** Most of the ways a block goes astray stop the build
+and name themselves: a `group:` no sorter gathers, a `placed:` label nothing
+carries, two blocks level with an anchor, a value overwritten by a name built
+from a prefix. None of these produce a file with a gap in it — they produce no
+file at all, and a message saying which name is the problem.
 
-| What you see | What it usually is |
+**What stays quiet is the block that was never generated**, because nothing
+asked for it:
+
+| Why | What to look at |
 |---|---|
-| a section is simply absent | the `group:` name and the sorter's `sort_group:` do not match. dot2net reports this — a group nothing sorts is an error — so check the message before reading templates |
-| the block is there but empty | `required_params:` skipped it, or the template rendered to nothing |
-| a value you wrote is not the value that came out | a parameter name built from a prefix (`node_`, `conn_`, `opp_`) landed on the same name as yours. Reported since 0.8.1, naming both |
+| the class carrying it is on no object | the labels in the DOT file, and `class_policy` for what is applied by default |
+| the entry's own conditions did not match | `node:` / `nodes:` / `neighbor_node:` on the config entry — a template scoped to a class the object does not have is skipped |
+| `required_params:` was not satisfied | the parameters the entry names. The whole entry is left out, not emptied |
 
 A block written into a hook reaches the files of **whichever platform is being
 generated for**. If no module is writing files — `generate_scripts` off, for a
-`worker_` hook — there is nothing to gather it, and dot2net says so rather than
-dropping it.
+`worker_` hook — dot2net says so rather than dropping it.
 
 ### Configuration Consistency
 
