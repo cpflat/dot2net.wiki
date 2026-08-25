@@ -1019,7 +1019,7 @@ ConfigTemplates can be coordinated in several ways:
 | **[Sort](#sort-style)** | Group aggregation | Collect templates into groups, then merge with sorting |
 | **[blocks.before/after](#config-block-ordering-blocksbefore-and-blocksafter)** | Output ordering | Control position of blocks relative to other templates |
 | **[required_params](#conditional-template-output-required_params)** | Conditional output | Skip entire block if parameters are missing |
-| **[depends](#named-templates-hierarchical-mechanism)** | Processing order | Required for same-object template embedding (e.g., `{{ .self_xxx }}`) |
+| **[depends](#named-templates-hierarchical-mechanism)** | Processing order | **Worked out from what the template reads** (`{{ .self_xxx }}`, and the blocks it merges). Written only for a reference no reading of the text can find |
 
 **Typical combinations:**
 - **Hierarchical + blocks**: Use Hierarchical for embedding, blocks for cross-class ordering (e.g., interface configs before router section)

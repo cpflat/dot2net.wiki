@@ -101,7 +101,8 @@ segment class. A set of devices: the group class.
 **Manage template complexity:**
 - Group related configurations using `group` and `sort_group`
 - Use `priority` to control ordering within groups
-- Leverage `depends` for explicit template dependencies
+- Let the reference do the ordering: a template that embeds `{{ .self_x }}` is
+  already saying it needs `x` first, and `depends` says it a second time
 
 ## Running a lab on more than one machine
 
@@ -274,6 +275,21 @@ that name the layer they mean. See `topologies/bgp_evpn_vxlan_topo1`.
 and how the count is brought down.
 
 ## Error Prevention and Troubleshooting
+
+### A block is missing from a generated file
+
+The three things that swallow one, in the order they are worth checking:
+
+| What you see | What it usually is |
+|---|---|
+| a section is simply absent | the `group:` name and the sorter's `sort_group:` do not match. dot2net reports this — a group nothing sorts is an error — so check the message before reading templates |
+| the block is there but empty | `required_params:` skipped it, or the template rendered to nothing |
+| a value you wrote is not the value that came out | a parameter name built from a prefix (`node_`, `conn_`, `opp_`) landed on the same name as yours. Reported since 0.8.1, naming both |
+
+A block written into a hook reaches the files of **whichever platform is being
+generated for**. If no module is writing files — `generate_scripts` off, for a
+`worker_` hook — there is nothing to gather it, and dot2net says so rather than
+dropping it.
 
 ### Configuration Consistency
 

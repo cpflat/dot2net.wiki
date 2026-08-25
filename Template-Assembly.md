@@ -296,10 +296,18 @@ several columns can carry the same one. That is what lets a topology write
 `after: [worker_deploy]` without knowing which platform's script is being
 written.
 
-An anchor no block in the column carries is nothing to sit next to, and the
-block keeps its place — a block cannot know which objects its anchor is
-generated for. Blocks placed in a circle are reported, as is a block that gives
-both `priority:` and `placed:`.
+Two things look alike here and only one is silent:
+
+- **A label no config template carries anywhere is a typo**, and is refused when
+  the config is read.
+- **A label that exists but was not generated for this object** is nothing to sit
+  next to, so the block keeps its place. A block cannot know which objects its
+  anchor is generated for, and the same silence is what lets one line be written
+  for three platforms.
+
+Blocks placed in a circle are reported, as is a block that gives both
+`priority:` and `placed:`, and one that says `placed:` while writing into no
+group at all.
 
 **`placed:` and `blocks:` read alike and are told apart by voice**: `blocks:`
 lists what is put around this one, `placed:` says where this one is put.

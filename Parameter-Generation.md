@@ -193,11 +193,12 @@ module publishes instead of a source:
 ```yaml
 param_rule:
   - name: clab_binds
-    generator: clab.bindmounts
+    generator: clab.filemounts
 ```
 
-The name is the module's — `<module>.<generator>` — and the list of what each
-module publishes is on its own page (see [Module System](Module-System)). Most
+The name is the module's — `<module>.<generator>`. containerlab publishes
+`clab.filemounts` (the files to bind into a node), `clab.collectfiles` (the ones
+to copy back out) and `clab.copyfiles` (the ones to place inside it). Most
 topologies never write one: the modules that need these rules add them
 themselves.
 

@@ -262,7 +262,7 @@ each came from.
 
 **Iterative Relationships (generated dynamically):**
 - **Neighbor Objects**: `n_` prefix for adjacent interface parameters (requires `neighbors` definition)
-- **Member Objects**: `m_` prefix for same-class object parameters (requires `classmembers` definition)
+- **Member Objects**: `m_` prefix for the other objects of a class named in `classmembers` (the referring object itself is not one of them unless `include_self: true`)
 
 **Common prefix examples:**
 ```
@@ -533,6 +533,15 @@ interfaceclass:
             template:
               - "  network {{ .m_ipv4_net }}"
 ```
+
+**The object doing the referring is not among its own members.** It belongs to
+the class it names whenever the two are the same, and a line written per member
+would then name the object itself — a router listing itself as its own peer.
+Say `include_self: true` where iterating over every member including this one is
+what you want.
+
+> Before 0.8.1 the flag was not read and the referrer was always included. The
+> wiki said the default was `true`; no version has done that.
 
 #### Behavior
 
@@ -924,8 +933,9 @@ config:
 | `anchor` | Label this block so others can be placed relative to it |
 | `priority` | Order among blocks of the same group. Smaller comes first |
 | `style` / `sort_group` / `sort_groups` / `group` | See [Template Assembly](Template-Assembly) |
-| `format` / `formats` | The FormatStyle applied when the block is registered in a namespace |
-| `assembly_format` / `assembly_formats` | The FormatStyle applied when blocks are assembled into a file |
+| `format` / `formats` | The FormatStyle applied to the block's own text, and to the file it is written to |
+| `namespace_format` / `namespace_formats` | The FormatStyle applied when the block is registered under its `name:`, for another template to embed. Falls back to `format` |
+| `assembly_format` / `assembly_formats` | The FormatStyle applied to the result of assembling — the blocks a sort gathers, or the ones `blocks:` merges |
 
 ## Template variable reference
 
@@ -1157,7 +1167,8 @@ move is always to read the whole line rather than the first half.
 
 **Solutions:**
 - Use `priority` in group templates for ordering
-- Use `depends` in named templates for dependencies
+- Embed the block you need (`{{ .self_x }}`): the order follows from the
+  reference, so `depends` is rarely what is missing
 - Check sorter template `sort_group` matches group template names
 
 ### 5. **Neighbor/Member Reference Issues**

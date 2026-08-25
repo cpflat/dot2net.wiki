@@ -121,10 +121,15 @@ declaring the sorter itself.
 |---|---|---|
 | `startup` | once the node is up | containerlab `exec:`, TiNET `cmds:`, Kathara `<device>.startup` |
 | `teardown` | while the node is still up, before the lab is destroyed | the entry script runs them |
-| `worker_deploy` | before the platform is asked to bring the lab up | the entry script, on the machine |
-| `worker_exec` | before a command is carried into a node | the entry script, on the machine |
-| `worker_collect` | beside the files copied out of the nodes | the entry script, on the machine |
-| `worker_destroy` | after the platform has taken the lab down | the entry script, on the machine |
+| `worker_deploy` | around the command that brings the lab up | the entry script, on the machine |
+| `worker_exec` | around the command carried into a node | the entry script, on the machine |
+| `worker_collect` | around the copying out of files | the entry script, on the machine |
+| `worker_destroy` | around the command that takes the lab down | the entry script, on the machine |
+
+The four say **around** rather than before or after because the platform's own
+command is one of the blocks in the same column: a block says which side of it
+to run on. See
+[before or after](Command-Reference#before-or-after-the-platforms-own-command).
 
 The first two run **inside** a node, the four `worker_` ones on the machine it
 sits on — see

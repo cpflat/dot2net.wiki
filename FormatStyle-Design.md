@@ -2,7 +2,7 @@
 
 ## Overview
 
-`FormatStyle` (formerly `FileFormat`) controls how configuration blocks are formatted and merged in dot2net. It uses a clear two-phase approach:
+`FormatStyle` controls how configuration blocks are formatted and merged in dot2net. It uses a clear two-phase approach:
 
 1. **Format Phase**: Individual config blocks are formatted with prefixes/suffixes
 2. **Merge Phase**: Multiple formatted blocks are combined together

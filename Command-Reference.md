@@ -453,7 +453,7 @@ arguments, not five. The platforms' own exec commands take the whole command as
 one string, which loses that.
 
 `deploy` runs what the lab asked to have done on the machine before handing over
-to the platform — see [Machine-side hooks](#machine-side-hooks) below. Anything
+around it — see [Machine-side hooks](#machine-side-hooks) below. Anything
 you write after `deploy` is passed on to the platform's own
 command — `sudo ./containerlab.sh deploy --network lab7 --ipv4-subnet 172.29.7.0/24`
 places that lab's management network, which is how several labs run side by side.
@@ -502,12 +502,21 @@ nodeclass:
   - name: capture_host
     config:
       - group: worker_deploy
+        placed:
+          before: [worker_deploy]        # before the lab is brought up
         template:
           - "ip link add {{ .name }}-tap type dummy"
       - group: worker_destroy
+        placed:
+          after: [worker_destroy]        # after it has been taken down
         template:
           - "ip link del {{ .name }}-tap"
 ```
+
+**`placed:` is not optional here.** The platform's own command is a block of the
+same column, and a block that says nothing sits exactly where it does — which
+tells nobody which runs first. See
+[before or after](#before-or-after-the-platforms-own-command) below.
 
 > **Before 0.8.1 these were written `- name: worker_deploy`.** That form is
 > still read, with a warning.
@@ -554,8 +563,10 @@ it runs before, above it runs after:
 
 **A block level with the command is refused.** Being at the same number as a
 fixed point says nothing about which runs first, and what would decide it is the
-order the classes happen to be declared in — which neither author chose. Say
-`placed:` or give a number that is not zero.
+order the classes happen to be declared in — which neither author chose. Name
+that command in `placed:`, or give a number that is not zero: placing the block
+against some *other* anchor leaves it level with this one, and is refused just
+the same.
 
 A module's part is the ground yours stands on — the bridge exists before you
 attach anything to it — and on `worker_destroy` the order reverses, so your

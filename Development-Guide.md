@@ -200,7 +200,11 @@ curl -L -o dot2net https://github.com/cpflat/dot2net/releases/download/v0.6.2/do
 
 ### Windows Support
 
-Windows is currently not supported in CI/CD due to CRLF line ending issues in tests. See [TODO 16](https://github.com/cpflat/dot2net) for details.
+Windows is tested in CI alongside Linux and macOS. Line endings are what makes
+it different: a generated file is compared against one checked in, so the
+repository pins those files as LF (`.gitattributes`) and the generator writes the
+separator the platform expects. A change that builds a path by joining strings
+rather than with `path/filepath` passes everywhere else and fails here.
 
 If you need Windows builds, you can cross-compile locally:
 
